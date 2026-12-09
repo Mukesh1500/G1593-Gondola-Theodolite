@@ -1820,3 +1820,236 @@ class LevelManager {
   }
 }
 
+/* ============================================================================
+ * 13. HUD
+ * Updates the heads-up display elements and connects interactive HUD buttons
+ * ============================================================================ */
+class HUD {
+  constructor(game) {
+    this.game = game;
+    this.elOverlay = document.getElementById("hud-overlay");
+    this.elLevelTitle = document.getElementById("hud-level-title");
+    this.elDiffBadge = document.getElementById("hud-diff-badge");
+    this.elGuideBanner = document.getElementById("hud-guide-banner");
+    this.elGuideText = document.getElementById("hud-guide-text");
+
+    this.elTheoSelector = document.getElementById("hud-theo-selector");
+    this.elSightAngle = document.getElementById("hud-sight-angle");
+    this.elSwayOffset = document.getElementById("hud-sway-offset");
+    this.elTheoStatus = document.getElementById("hud-theo-status");
+    this.elLockBtn = document.getElementById("hud-btn-lock");
+
+    this.elTargetsList = document.getElementById("hud-targets-list");
+    this.elMirrorCount = document.getElementById("hud-mirror-count");
+    this.elMirrorsList = document.getElementById("hud-mirrors-list");
+    this.elChecklist = document.getElementById("hud-checklist");
+
+    this.elWindCompass = document.getElementById("hud-wind-compass");
+    this.elWindArrow = document.getElementById("hud-wind-arrow");
+    this.elWindReadout = document.getElementById("hud-wind-readout");
+    this.elStabilityVal = document.getElementById("hud-stability-val");
+    this.elStabilityBar = document.getElementById("hud-stability-bar");
+    this.elProgressVal = document.getElementById("hud-progress-val");
+    this.elProgressBar = document.getElementById("hud-progress-bar");
+    this.elTimerLabel = document.getElementById("hud-timer-label");
+    this.elTimerVal = document.getElementById("hud-timer-val");
+
+    this._lastSig = "";
+    this._bindButtons();
+  }
+
+  _bindButtons() {
+    document.querySelectorAll(".nudge-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = parseFloat(btn.dataset.delta);
+        const theo = this.game.getSelectedTheodolite();
+        if (theo && !theo.locked) {
+          theo.adjustAngle(delta);
+          this.game.audio.playClick();
+        }
+      });
+    });
+
+    this.elLockBtn.addEventListener("click", () => {
+      this.game.confirmSelectedAlignment();
+    });
+
+    document.getElementById("hud-btn-restart").addEventListener("click", () => {
+      this.game.audio.playClick();
+      this.game.restartLevel();
+    });
+
+    document.getElementById("hud-btn-pause").addEventListener("click", () => {
+      this.game.audio.playClick();
+      this.game.togglePause();
+    });
+
+    document.getElementById("hud-btn-help").addEventListener("click", () => {
+      this.game.audio.playClick();
+      this.game.openTutorial(true);
+    });
+
+    document.getElementById("hud-btn-sound").addEventListener("click", () => {
+      this.game.toggleMute();
+    });
+  }
+
+  show(visible) {
+    this.elOverlay.classList.toggle("active", visible);
+  }
+
+  setupLevel(levelCfg, theodolites, mirrors, switches, targets) {
+    this.elLevelTitle.textContent = `LVL ${String(levelCfg.num).padStart(2, "0")} â€” ${levelCfg.name}`;
+    this.elDiffBadge.textContent = levelCfg.difficulty.toUpperCase();
+    this.elGuideText.textContent = levelCfg.hint;
+    this.elGuideBanner.classList.remove("locked-ready");
+    this.elMirrorCount.textContent = `${mirrors.length}`;
+    this._lastSig = "";
+    this.update(levelCfg, theodolites, mirrors, switches, targets);
+  }
+
+  update(levelCfg, theodolites, mirrors, switches, targets) {
+    const theo = this.game.getSelectedTheodolite();
+    if (theo) {
+      this.elSightAngle.textContent = `${theo.effectiveAngle.toFixed(1)}Â°`;
+      this.elSwayOffset.textContent = `${theo.swayAngle >= 0 ? "+" : ""}${theo.swayAngle.toFixed(1)}Â°`;
+
+      if (theo.locked) {
+        this.elTheoStatus.textContent = "LOCKED";
+        this.elTheoStatus.className = "status-pill locked";
+        this.elLockBtn.classList.remove("ready-pulse");
+        this.elLockBtn.querySelector("span").textContent = "ðŸ”“ UNLOCK VIADUCT";
+      } else if (theo.onTargetReady) {
+        this.elTheoStatus.textContent = "LOCK READY";
+        this.elTheoStatus.className = "status-pill ready";
+        this.elLockBtn.classList.add("ready-pulse");
+        this.elLockBtn.querySelector("span").textContent = "â—Ž LOCK VIADUCT";
+      } else {
+        this.elTheoStatus.textContent = "AIMING";
+        this.elTheoStatus.className = "status-pill";
+        this.elLockBtn.classList.remove("ready-pulse");
+        this.elLockBtn.querySelector("span").textContent = "â—Ž LOCK VIADUCT";
+      }
+    }
+
+    // Dynamic contextual banner
+    const anyReady = theodolites.some((t) => t.onTargetReady && !t.locked);
+    if (anyReady) {
+      if (this.game.wind.strength >= 0.48) {
+        this.elGuideText.textContent = "On target â€” wait for wind gust to calm before pressing SPACE!";
+        this.elGuideBanner.classList.remove("locked-ready");
+      } else {
+        this.elGuideText.textContent = "VIADUCT ALIGNED! Press SPACE (or Lock button) to confirm connection!";
+        this.elGuideBanner.classList.add("locked-ready");
+      }
+    } else {
+      this.elGuideText.textContent = levelCfg.hint;
+      this.elGuideBanner.classList.remove("locked-ready");
+    }
+
+    // Wind, stability, timer, progress
+    const w = this.game.wind;
+    this.elWindArrow.textContent = w.direction >= 0 ? "âž”" : "â¬…";
+    this.elWindReadout.textContent = `${w.speedMs.toFixed(1)} m/s Â· ${w.getCategoryLabel()}`;
+
+    const stab = Math.round(this.game.stability);
+    this.elStabilityVal.textContent = `${stab}%`;
+    this.elStabilityBar.style.width = `${stab}%`;
+    this.elStabilityBar.className = `meter-fill${stab < 35 ? " danger" : stab < 65 ? " warn" : ""}`;
+
+    const lockedCount = targets.filter((t) => t.locked).length;
+    this.elProgressVal.textContent = `${lockedCount} / ${targets.length}`;
+    this.elProgressBar.style.width = `${(lockedCount / Math.max(1, targets.length)) * 100}%`;
+
+    if (levelCfg.timeLimit > 0) {
+      const rem = Math.max(0, Math.ceil(levelCfg.timeLimit - this.game.elapsedTime));
+      this.elTimerLabel.textContent = "REMAINING";
+      this.elTimerVal.textContent = this._formatTime(rem);
+      this.elTimerVal.classList.toggle("urgent", rem <= 25);
+    } else {
+      this.elTimerLabel.textContent = "ELAPSED";
+      this.elTimerVal.textContent = this._formatTime(Math.floor(this.game.elapsedTime));
+      this.elTimerVal.classList.remove("urgent");
+    }
+
+    // Rebuild dynamic lists only when state signature changes
+    const sig = [
+      this.game.selectedTheoIdx,
+      this.game.selectedSwitchIdx,
+      theodolites.map((t) => `${t.locked ? 1 : 0}`).join(","),
+      targets.map((t) => `${t.lit ? 1 : 0}${t.locked ? 1 : 0}`).join(","),
+      mirrors.map((m) => Math.round(m.angleDeg)).join(",")
+    ].join("|");
+
+    if (sig !== this._lastSig) {
+      this._lastSig = sig;
+      this._rebuildDynamicLists(theodolites, mirrors, switches, targets);
+    }
+  }
+
+  _rebuildDynamicLists(theodolites, mirrors, switches, targets) {
+    this.elTheoSelector.innerHTML = "";
+    theodolites.forEach((t, idx) => {
+      const btn = document.createElement("button");
+      btn.className = `theo-pill${idx === this.game.selectedTheoIdx ? " active" : ""}${t.locked ? " locked" : ""}`;
+      btn.textContent = t.locked ? `${t.id} âœ“` : t.id;
+      btn.addEventListener("click", () => {
+        this.game.selectedTheoIdx = idx;
+        this.game.audio.playClick();
+      });
+      this.elTheoSelector.appendChild(btn);
+    });
+
+    this.elTargetsList.innerHTML = "";
+    targets.forEach((tgt) => {
+      const row = document.createElement("div");
+      row.className = "target-row";
+      const cls = tgt.locked ? "locked" : tgt.lit ? "lit" : "";
+      const txt = tgt.locked ? "LOCKED" : tgt.lit ? "LIT" : "OFFLINE";
+      row.innerHTML = `<span><span class="target-dot ${cls}"></span>${tgt.id}${tgt.isRelayGate ? " Relay" : ""}</span><span class="mono">${txt}</span>`;
+      this.elTargetsList.appendChild(row);
+    });
+
+    this.elMirrorsList.innerHTML = "";
+    if (switches.length === 0) {
+      const m = mirrors[0];
+      if (m) {
+        const div = document.createElement("div");
+        div.className = "target-row";
+        div.innerHTML = `<span>${m.id} (Fixed)</span><span class="mono">${Math.round(m.angleDeg)}Â°</span>`;
+        this.elMirrorsList.appendChild(div);
+      }
+    } else {
+      switches.forEach((sw, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `mirror-btn${idx === this.game.selectedSwitchIdx ? " selected" : ""}`;
+        btn.innerHTML = `<span>${sw.id} â†’ ${sw.mirror.id}</span><span class="m-angle">${Math.round(sw.mirror.angleDeg)}Â° (+45Â°)</span>`;
+        btn.addEventListener("click", () => {
+          this.game.activateSwitch(idx);
+        });
+        this.elMirrorsList.appendChild(btn);
+      });
+    }
+
+    const lockedCount = targets.filter((t) => t.locked).length;
+    this.elChecklist.innerHTML = "";
+    const items = [
+      { ok: mirrors.some((m) => m.hitThisFrame) || lockedCount > 0, text: "Align beam onto mirror path" },
+      { ok: targets.some((t) => t.lit || t.locked), text: "Illuminate target receptor" },
+      { ok: lockedCount === targets.length, text: `Lock all viaducts (${lockedCount}/${targets.length})` }
+    ];
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      if (item.ok) li.className = "done";
+      li.textContent = `${item.ok ? "âœ“" : "â—‹"} ${item.text}`;
+      this.elChecklist.appendChild(li);
+    });
+  }
+
+  _formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+}
+
