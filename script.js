@@ -1359,3 +1359,464 @@ class PlayerController {
   }
 }
 
+/* ============================================================================
+ * 12. LevelManager
+ * Defines all 10 playable levels & handles localStorage campaign persistence
+ * ============================================================================ */
+class LevelManager {
+  constructor() {
+    this.levels = this._buildLevels();
+    this.progress = this._loadProgress();
+  }
+
+  _defaultProgress() {
+    return {
+      unlockedUpTo: 1,
+      results: {} // levelNum -> { stars, score, bestTime }
+    };
+  }
+
+  _loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+      if (!raw) return this._defaultProgress();
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedUpTo: clamp(parsed.unlockedUpTo || 1, 1, 10),
+        results: parsed.results || {}
+      };
+    } catch (_) {
+      return this._defaultProgress();
+    }
+  }
+
+  saveProgress() {
+    try {
+      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(this.progress));
+    } catch (_) {}
+  }
+
+  resetProgress() {
+    this.progress = this._defaultProgress();
+    this.saveProgress();
+  }
+
+  recordCompletion(levelNum, stars, score, elapsedTime) {
+    const prev = this.progress.results[levelNum];
+    this.progress.results[levelNum] = {
+      stars: Math.max(stars, prev?.stars || 0),
+      score: Math.max(score, prev?.score || 0),
+      bestTime: prev ? Math.min(elapsedTime, prev.bestTime) : elapsedTime
+    };
+    if (levelNum >= this.progress.unlockedUpTo && levelNum < 10) {
+      this.progress.unlockedUpTo = levelNum + 1;
+    }
+    this.saveProgress();
+  }
+
+  getLevel(num) {
+    return this.levels.find((l) => l.num === num) || this.levels[0];
+  }
+
+  _buildLevels() {
+    return [
+      // LEVEL 1 â€“ THE FIRST SIGHT
+      {
+        num: 1,
+        name: "THE FIRST SIGHT",
+        difficulty: "Easy",
+        palette: { skyTop: "#132946", skyMid: "#2c5b84", skyBot: "#d99e6e", sunX: 980, sunY: 165, ridgeFar: "#1e3752", ridgeNear: "#102133" },
+        wind: { baseStrength: 0, gustAmplitude: 0, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 4.5,
+        hint: "Drag mouse or use â†‘/â†“ (A/D fine) to aim T1 at Mirror M1, then press SPACE to lock the viaduct.",
+        cables: [
+          { x1: 180, y1: 165, x2: 1120, y2: 155, sag: 40, isBackground: true, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.3, speed: 0.04, dir: 1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 210, y: 460, angle: -22, minAngle: -75, maxAngle: 75, isCableMounted: false }
+        ],
+        mirrors: [
+          { id: "M1", x: 660, y: 460, angleDeg: 225, fixed: true }
+        ],
+        switches: [],
+        targets: [
+          { id: "G1", x: 660, y: 175 }
+        ],
+        obstacles: [
+          { x: 400, y: 95, w: 120, h: 255, label: "Granite Overhang" }
+        ]
+      },
+
+      // LEVEL 2 â€“ MIRROR ROTATION
+      {
+        num: 2,
+        name: "MIRROR ROTATION",
+        difficulty: "Easy",
+        palette: { skyTop: "#0e2847", skyMid: "#265f94", skyBot: "#85badb", sunX: 280, sunY: 130, ridgeFar: "#1c3c5c", ridgeNear: "#0f2336" },
+        wind: { baseStrength: 0, gustAmplitude: 0, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 4.0,
+        hint: "Click Switch SW-1 (or press E) twice to rotate M1 by 45Â° increments to 135Â°, then align T1 and press SPACE.",
+        cables: [
+          { x1: 150, y1: 145, x2: 1120, y2: 165, sag: 35, isBackground: true, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.7, speed: 0.05, dir: -1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 210, y: 230, angle: 18, isCableMounted: false }
+        ],
+        mirrors: [
+          { id: "M1", x: 660, y: 230, angleDeg: 45 }
+        ],
+        switches: [
+          { id: "SW-1", x: 660, y: 318, mirrorId: "M1" }
+        ],
+        targets: [
+          { id: "G1", x: 660, y: 535 }
+        ],
+        obstacles: [
+          { x: 400, y: 345, w: 110, h: 320 },
+          { x: 605, y: 65, w: 110, h: 85 }
+        ]
+      },
+
+      // LEVEL 3 â€“ THE WIND FACTOR
+      {
+        num: 3,
+        name: "THE WIND FACTOR",
+        difficulty: "Easy - Medium",
+        palette: { skyTop: "#11243a", skyMid: "#34658c", skyBot: "#a5c8db", sunX: 840, sunY: 140, ridgeFar: "#203b57", ridgeNear: "#112436" },
+        wind: { baseStrength: 0.14, gustAmplitude: 0.72, gustSpeed: 0.85, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 3.0,
+        hint: "T1 is cable-mounted and sways in gusts! Rotate M1 to 90Â°, aim T1 (-37.1Â°), wait for a FAVORABLE wind window, and press SPACE.",
+        cables: [
+          { x1: 220, y1: 448, x2: 1030, y2: 448, sag: 28, isBackground: false, drawTowers: true }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.78, speed: 0.03, dir: -1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 220, y: 490, angle: -12, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 610, y: 195, angleDeg: 45 }
+        ],
+        switches: [
+          { id: "SW-1", x: 610, y: 278, mirrorId: "M1" }
+        ],
+        targets: [
+          { id: "G1", x: 1000, y: 490 }
+        ],
+        obstacles: [
+          { x: 535, y: 345, w: 150, h: 320 }
+        ]
+      },
+
+      // LEVEL 4 â€“ DOUBLE MIRROR PATH
+      {
+        num: 4,
+        name: "DOUBLE MIRROR PATH",
+        difficulty: "Medium",
+        palette: { skyTop: "#152538", skyMid: "#385b7d", skyBot: "#8ea8bd", sunX: 640, sunY: 150, ridgeFar: "#22374d", ridgeNear: "#12212e" },
+        wind: { baseStrength: 0.18, gustAmplitude: 0.52, gustSpeed: 0.75, direction: -1 },
+        timeLimit: 0,
+        toleranceDeg: 2.8,
+        hint: "Route the beam through both M1 (135Â°) and M2 (315Â°) under the canyon overhang during a calm wind break.",
+        cables: [
+          { x1: 200, y1: 168, x2: 1040, y2: 168, sag: 34, isBackground: false, drawTowers: true }
+        ],
+        gondolas: [],
+        theodolites: [
+          { id: "T1", x: 200, y: 210, angle: 20, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 600, y: 210, angleDeg: 45 },
+          { id: "M2", x: 600, y: 520, angleDeg: 225 }
+        ],
+        switches: [
+          { id: "SW-1", x: 515, y: 210, mirrorId: "M1" },
+          { id: "SW-2", x: 515, y: 520, mirrorId: "M2" }
+        ],
+        targets: [
+          { id: "G1", x: 1010, y: 520 }
+        ],
+        obstacles: [
+          { x: 755, y: 85, w: 110, h: 345 },
+          { x: 355, y: 330, w: 115, h: 340 }
+        ]
+      },
+
+      // LEVEL 5 â€“ SPLIT MOUNTAIN LANES
+      {
+        num: 5,
+        name: "SPLIT MOUNTAIN LANES",
+        difficulty: "Medium",
+        palette: { skyTop: "#1a2847", skyMid: "#47608a", skyBot: "#d99068", sunX: 1040, sunY: 190, ridgeFar: "#273754", ridgeNear: "#142033" },
+        wind: { baseStrength: 0.16, gustAmplitude: 0.56, gustSpeed: 0.85, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 2.6,
+        hint: "Align both upper (T1 â†’ M1 â†’ G1) and lower (T2 â†’ M2 â†’ G2) lanes. Click T1/T2 or press TAB to switch instruments.",
+        cables: [
+          { x1: 200, y1: 208, x2: 1060, y2: 208, sag: 28, isBackground: false, drawTowers: true },
+          { x1: 200, y1: 493, x2: 1060, y2: 493, sag: 32, isBackground: false, drawTowers: false },
+          { x1: 140, y1: 140, x2: 1140, y2: 145, sag: 38, isBackground: true, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 2, t: 0.25, speed: 0.055, dir: 1, isObstacle: false },
+          { cableIdx: 2, t: 0.75, speed: 0.055, dir: -1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 200, y: 250, angle: 8, isCableMounted: true },
+          { id: "T2", x: 200, y: 535, angle: -18, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 530, y: 150, angleDeg: 45 },
+          { id: "M2", x: 650, y: 535, angleDeg: 180 }
+        ],
+        switches: [
+          { id: "SW-1", x: 530, y: 230, mirrorId: "M1" },
+          { id: "SW-2", x: 740, y: 535, mirrorId: "M2" }
+        ],
+        targets: [
+          { id: "G1", x: 860, y: 250 },
+          { id: "G2", x: 650, y: 360 }
+        ],
+        obstacles: [
+          { x: 465, y: 270, w: 120, h: 115 }
+        ]
+      },
+
+      // LEVEL 6 â€“ THE ROTATING RELAY
+      {
+        num: 6,
+        name: "THE ROTATING RELAY",
+        difficulty: "Medium",
+        palette: { skyTop: "#1c1f3d", skyMid: "#52436e", skyBot: "#cc7a63", sunX: 230, sunY: 180, ridgeFar: "#2a2747", ridgeNear: "#17172b" },
+        wind: { baseStrength: 0.2, gustAmplitude: 0.68, gustSpeed: 0.95, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 2.4,
+        hint: "Sequence all 3 mirrors (M1: 225Â°, M2: 45Â°, M3: 135Â°) so one beam energizes Relay Ring G1 and reaches G2!",
+        cables: [
+          { x1: 195, y1: 463, x2: 1050, y2: 463, sag: 34, isBackground: false, drawTowers: true }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.55, speed: 0.04, dir: 1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 195, y: 505, angle: -24, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 470, y: 505, angleDeg: 180 },
+          { id: "M2", x: 470, y: 190, angleDeg: 0 },
+          { id: "M3", x: 910, y: 190, angleDeg: 45 }
+        ],
+        switches: [
+          { id: "SW-1", x: 385, y: 505, mirrorId: "M1" },
+          { id: "SW-2", x: 385, y: 190, mirrorId: "M2" },
+          { id: "SW-3", x: 995, y: 190, mirrorId: "M3" }
+        ],
+        targets: [
+          { id: "G1", x: 690, y: 190, isRelayGate: true },
+          { id: "G2", x: 910, y: 505 }
+        ],
+        obstacles: [
+          { x: 565, y: 275, w: 235, h: 360 }
+        ]
+      },
+
+      // LEVEL 7 â€“ HIGH ALTITUDE CHALLENGE
+      {
+        num: 7,
+        name: "HIGH ALTITUDE CHALLENGE",
+        difficulty: "Medium - Hard",
+        palette: { skyTop: "#09182b", skyMid: "#1e4568", skyBot: "#73a7c4", sunX: 900, sunY: 130, ridgeFar: "#17314a", ridgeNear: "#0b1a29" },
+        wind: { baseStrength: 0.22, gustAmplitude: 0.74, gustSpeed: 1.05, direction: -1 },
+        timeLimit: 0,
+        toleranceDeg: 2.1,
+        stabilityRisk: true,
+        hint: "Watch Cable Stability! Avoid locking during strong gusts. Route T1 (0Â°) through M1 & M2, and aim T2 (-26.6Â°) via M3 (90Â°).",
+        cables: [
+          { x1: 190, y1: 258, x2: 1050, y2: 258, sag: 30, isBackground: false, drawTowers: true },
+          { x1: 220, y1: 498, x2: 1050, y2: 498, sag: 34, isBackground: false, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.65, speed: 0.05, dir: -1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 190, y: 300, angle: 16, isCableMounted: true },
+          { id: "T2", x: 220, y: 540, angle: -5, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 490, y: 300, angleDeg: 180 },
+          { id: "M2", x: 490, y: 160, angleDeg: 315 },
+          { id: "M3", x: 580, y: 360, angleDeg: 0 }
+        ],
+        switches: [
+          { id: "SW-1", x: 410, y: 300, mirrorId: "M1" },
+          { id: "SW-2", x: 410, y: 160, mirrorId: "M2" },
+          { id: "SW-3", x: 580, y: 440, mirrorId: "M3" }
+        ],
+        targets: [
+          { id: "G1", x: 980, y: 160 },
+          { id: "G2", x: 940, y: 540 }
+        ],
+        obstacles: [
+          { x: 640, y: 205, w: 120, h: 120 }
+        ]
+      },
+
+      // LEVEL 8 â€“ THE DUAL-TARGET TRIAL
+      {
+        num: 8,
+        name: "THE DUAL-TARGET TRIAL",
+        difficulty: "Hard",
+        palette: { skyTop: "#111629", skyMid: "#2a3b5c", skyBot: "#6b7d99", sunX: 640, sunY: 135, ridgeFar: "#1c263b", ridgeNear: "#0d1421" },
+        wind: { baseStrength: 0.24, gustAmplitude: 0.72, gustSpeed: 1.12, direction: 1 },
+        timeLimit: 0,
+        toleranceDeg: 1.8,
+        stabilityRisk: true,
+        hint: "Four mirrors, crossing paths, tight tolerance! Set M1(135Â°)â†’M2(315Â°) for G1, and M3(225Â°)â†’M4(45Â°) for G2.",
+        cables: [
+          { x1: 185, y1: 153, x2: 1060, y2: 153, sag: 28, isBackground: false, drawTowers: true },
+          { x1: 185, y1: 343, x2: 1060, y2: 343, sag: 32, isBackground: false, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 0, t: 0.4, speed: 0.05, dir: 1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 185, y: 195, angle: 18, isCableMounted: true },
+          { id: "T2", x: 185, y: 385, angle: -20, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 430, y: 195, angleDeg: 90 },
+          { id: "M2", x: 430, y: 520, angleDeg: 270 },
+          { id: "M3", x: 720, y: 385, angleDeg: 135 },
+          { id: "M4", x: 720, y: 175, angleDeg: 0 }
+        ],
+        switches: [
+          { id: "SW-1", x: 350, y: 195, mirrorId: "M1" },
+          { id: "SW-2", x: 350, y: 520, mirrorId: "M2" },
+          { id: "SW-3", x: 800, y: 385, mirrorId: "M3" },
+          { id: "SW-4", x: 800, y: 175, mirrorId: "M4" }
+        ],
+        targets: [
+          { id: "G1", x: 1015, y: 520 },
+          { id: "G2", x: 1015, y: 175 }
+        ],
+        obstacles: [
+          { x: 560, y: 230, w: 80, h: 105 },
+          { x: 560, y: 420, w: 80, h: 65 },
+          { x: 855, y: 245, w: 75, h: 195 }
+        ]
+      },
+
+      // LEVEL 9 â€“ THE STORM APPROACH
+      {
+        num: 9,
+        name: "THE STORM APPROACH",
+        difficulty: "Very Hard",
+        palette: { skyTop: "#0a0f1a", skyMid: "#1e2c3d", skyBot: "#45586b", sunX: 400, sunY: 140, ridgeFar: "#151f2b", ridgeNear: "#0a1017" },
+        wind: { baseStrength: 0.25, gustAmplitude: 0.75, gustSpeed: 1.2, canReverse: true, stormy: true },
+        timeLimit: 150,
+        toleranceDeg: 1.8,
+        stabilityRisk: true,
+        hint: "STORM ALERT! The hazard gondola blocks vertical beams as it passes. Time your SPACE locks between gondola crossings and wind gusts!",
+        cables: [
+          { x1: 185, y1: 148, x2: 1060, y2: 148, sag: 28, isBackground: false, drawTowers: true },
+          { x1: 310, y1: 306, x2: 960, y2: 306, sag: 12, isBackground: false, drawTowers: false },
+          { x1: 185, y1: 508, x2: 1060, y2: 508, sag: 32, isBackground: false, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 1, t: 0.2, speed: 0.14, dir: 1, tMin: 0.1, tMax: 0.9, isObstacle: true }
+        ],
+        theodolites: [
+          { id: "T1", x: 185, y: 190, angle: 15, isCableMounted: true },
+          { id: "T2", x: 185, y: 550, angle: -16, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 510, y: 190, angleDeg: 45 },
+          { id: "M2", x: 510, y: 480, angleDeg: 225 },
+          { id: "M3", x: 780, y: 550, angleDeg: 135 },
+          { id: "M4", x: 780, y: 200, angleDeg: 315 }
+        ],
+        switches: [
+          { id: "SW-1", x: 430, y: 190, mirrorId: "M1" },
+          { id: "SW-2", x: 430, y: 480, mirrorId: "M2" },
+          { id: "SW-3", x: 860, y: 550, mirrorId: "M3" },
+          { id: "SW-4", x: 860, y: 200, mirrorId: "M4" }
+        ],
+        targets: [
+          { id: "G1", x: 1020, y: 480 },
+          { id: "G2", x: 1020, y: 200 }
+        ],
+        obstacles: [
+          { x: 615, y: 230, w: 65, h: 70 },
+          { x: 615, y: 380, w: 65, h: 70 }
+        ]
+      },
+
+      // LEVEL 10 â€“ THE GRAND GONDOLA FINALE
+      {
+        num: 10,
+        name: "THE GRAND GONDOLA FINALE",
+        difficulty: "Expert",
+        palette: { skyTop: "#0e1529", skyMid: "#2c3d63", skyBot: "#c77d56", sunX: 980, sunY: 165, ridgeFar: "#1a253d", ridgeNear: "#0c1321" },
+        wind: { baseStrength: 0.24, gustAmplitude: 0.76, gustSpeed: 1.25, canReverse: true, stormy: false },
+        timeLimit: 210,
+        toleranceDeg: 1.7,
+        stabilityRisk: true,
+        hint: "GRAND FINALE: Establish all 3 viaducts via 6 rotating mirrors while dodging 2 hazard gondolas and reversing crosswinds!",
+        cables: [
+          { x1: 175, y1: 128, x2: 1080, y2: 128, sag: 24, isBackground: false, drawTowers: true },
+          { x1: 290, y1: 218, x2: 710, y2: 218, sag: 10, isBackground: false, drawTowers: false },
+          { x1: 175, y1: 363, x2: 1080, y2: 363, sag: 26, isBackground: false, drawTowers: false },
+          { x1: 600, y1: 472, x2: 960, y2: 472, sag: 10, isBackground: false, drawTowers: false },
+          { x1: 175, y1: 523, x2: 1080, y2: 523, sag: 26, isBackground: false, drawTowers: false }
+        ],
+        gondolas: [
+          { cableIdx: 1, t: 0.2, speed: 0.16, dir: 1, tMin: 0.08, tMax: 0.92, isObstacle: true },
+          { cableIdx: 3, t: 0.8, speed: 0.17, dir: -1, tMin: 0.08, tMax: 0.92, isObstacle: true },
+          { cableIdx: 0, t: 0.5, speed: 0.04, dir: 1, isObstacle: false }
+        ],
+        theodolites: [
+          { id: "T1", x: 175, y: 170, angle: 14, isCableMounted: true },
+          { id: "T2", x: 175, y: 405, angle: -18, isCableMounted: true },
+          { id: "T3", x: 175, y: 565, angle: -12, isCableMounted: true }
+        ],
+        mirrors: [
+          { id: "M1", x: 420, y: 170, angleDeg: 45 },
+          { id: "M2", x: 420, y: 320, angleDeg: 270 },
+          { id: "M3", x: 585, y: 405, angleDeg: 135 },
+          { id: "M4", x: 585, y: 185, angleDeg: 315 },
+          { id: "M5", x: 755, y: 565, angleDeg: 180 },
+          { id: "M6", x: 755, y: 455, angleDeg: 0 }
+        ],
+        switches: [
+          { id: "SW-1", x: 345, y: 170, mirrorId: "M1" },
+          { id: "SW-2", x: 345, y: 320, mirrorId: "M2" },
+          { id: "SW-3", x: 505, y: 405, mirrorId: "M3" },
+          { id: "SW-4", x: 665, y: 185, mirrorId: "M4" },
+          { id: "SW-5", x: 835, y: 565, mirrorId: "M5" },
+          { id: "SW-6", x: 835, y: 455, mirrorId: "M6" }
+        ],
+        targets: [
+          { id: "G1", x: 1055, y: 320 },
+          { id: "G2", x: 1055, y: 185 },
+          { id: "G3", x: 1055, y: 455 }
+        ],
+        obstacles: [
+          { x: 485, y: 225, w: 55, h: 65 },
+          { x: 880, y: 220, w: 65, h: 75 },
+          { x: 880, y: 355, w: 65, h: 75 }
+        ]
+      }
+    ];
+  }
+}
+
