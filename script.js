@@ -873,7 +873,7 @@ class MirrorPanel {
     ctx.roundRect(this.x - 32, this.y - this.length * 0.5 - 24, 64, 17, 5);
     ctx.fill();
     ctx.fillStyle = this.fixed ? "#9cb3c9" : "#4cd4ff";
-    ctx.fillText(`${this.id} ${Math.round(this.angleDeg)}Â°`, this.x, this.y - this.length * 0.5 - 12);
+    ctx.fillText(`${this.id} ${Math.round(this.angleDeg)}°`, this.x, this.y - this.length * 0.5 - 12);
     ctx.restore();
   }
 }
@@ -1420,7 +1420,7 @@ class LevelManager {
 
   _buildLevels() {
     return [
-      // LEVEL 1 â€“ THE FIRST SIGHT
+      // LEVEL 1 – THE FIRST SIGHT
       {
         num: 1,
         name: "THE FIRST SIGHT",
@@ -1429,7 +1429,7 @@ class LevelManager {
         wind: { baseStrength: 0, gustAmplitude: 0, direction: 1 },
         timeLimit: 0,
         toleranceDeg: 4.5,
-        hint: "Drag mouse or use â†‘/â†“ (A/D fine) to aim T1 at Mirror M1, then press SPACE to lock the viaduct.",
+        hint: "Drag mouse or use ↑/↓ (A/D fine) to aim T1 at Mirror M1, then press SPACE to lock the viaduct.",
         cables: [
           { x1: 180, y1: 165, x2: 1120, y2: 155, sag: 40, isBackground: true, drawTowers: false }
         ],
@@ -1451,7 +1451,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 2 â€“ MIRROR ROTATION
+      // LEVEL 2 – MIRROR ROTATION
       {
         num: 2,
         name: "MIRROR ROTATION",
@@ -1460,7 +1460,7 @@ class LevelManager {
         wind: { baseStrength: 0, gustAmplitude: 0, direction: 1 },
         timeLimit: 0,
         toleranceDeg: 4.0,
-        hint: "Click Switch SW-1 (or press E) twice to rotate M1 by 45Â° increments to 135Â°, then align T1 and press SPACE.",
+        hint: "Click Switch SW-1 (or press E) twice to rotate M1 by 45° increments to 135°, then align T1 and press SPACE.",
         cables: [
           { x1: 150, y1: 145, x2: 1120, y2: 165, sag: 35, isBackground: true, drawTowers: false }
         ],
@@ -1485,7 +1485,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 3 â€“ THE WIND FACTOR
+      // LEVEL 3 – THE WIND FACTOR
       {
         num: 3,
         name: "THE WIND FACTOR",
@@ -1494,7 +1494,7 @@ class LevelManager {
         wind: { baseStrength: 0.14, gustAmplitude: 0.72, gustSpeed: 0.85, direction: 1 },
         timeLimit: 0,
         toleranceDeg: 3.0,
-        hint: "T1 is cable-mounted and sways in gusts! Rotate M1 to 90Â°, aim T1 (-37.1Â°), wait for a FAVORABLE wind window, and press SPACE.",
+        hint: "T1 is cable-mounted and sways in gusts! Rotate M1 to 90°, aim T1 (-37.1°), wait for a FAVORABLE wind window, and press SPACE.",
         cables: [
           { x1: 220, y1: 448, x2: 1030, y2: 448, sag: 28, isBackground: false, drawTowers: true }
         ],
@@ -1518,7 +1518,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 4 â€“ DOUBLE MIRROR PATH
+      // LEVEL 4 – DOUBLE MIRROR PATH
       {
         num: 4,
         name: "DOUBLE MIRROR PATH",
@@ -1527,7 +1527,7 @@ class LevelManager {
         wind: { baseStrength: 0.18, gustAmplitude: 0.52, gustSpeed: 0.75, direction: -1 },
         timeLimit: 0,
         toleranceDeg: 2.8,
-        hint: "Route the beam through both M1 (135Â°) and M2 (315Â°) under the canyon overhang during a calm wind break.",
+        hint: "Route the beam through both M1 (135°) and M2 (315°) under the canyon overhang during a calm wind break.",
         cables: [
           { x1: 200, y1: 168, x2: 1040, y2: 168, sag: 34, isBackground: false, drawTowers: true }
         ],
@@ -1552,7 +1552,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 5 â€“ SPLIT MOUNTAIN LANES
+      // LEVEL 5 – SPLIT MOUNTAIN LANES
       {
         num: 5,
         name: "SPLIT MOUNTAIN LANES",
@@ -1561,7 +1561,7 @@ class LevelManager {
         wind: { baseStrength: 0.16, gustAmplitude: 0.56, gustSpeed: 0.85, direction: 1 },
         timeLimit: 0,
         toleranceDeg: 2.6,
-        hint: "Align both upper (T1 â†’ M1 â†’ G1) and lower (T2 â†’ M2 â†’ G2) lanes. Click T1/T2 or press TAB to switch instruments.",
+        hint: "Align both upper (T1 → M1 → G1) and lower (T2 → M2 → G2) lanes. Click T1/T2 or press TAB to switch instruments.",
         cables: [
           { x1: 200, y1: 208, x2: 1060, y2: 208, sag: 28, isBackground: false, drawTowers: true },
           { x1: 200, y1: 493, x2: 1060, y2: 493, sag: 32, isBackground: false, drawTowers: false },
@@ -1592,7 +1592,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 6 â€“ THE ROTATING RELAY
+      // LEVEL 6 – THE ROTATING RELAY
       {
         num: 6,
         name: "THE ROTATING RELAY",
@@ -1601,7 +1601,7 @@ class LevelManager {
         wind: { baseStrength: 0.2, gustAmplitude: 0.68, gustSpeed: 0.95, direction: 1 },
         timeLimit: 0,
         toleranceDeg: 2.4,
-        hint: "Sequence all 3 mirrors (M1: 225Â°, M2: 45Â°, M3: 135Â°) so one beam energizes Relay Ring G1 and reaches G2!",
+        hint: "Sequence all 3 mirrors (M1: 225°, M2: 45°, M3: 135°) so one beam energizes Relay Ring G1 and reaches G2!",
         cables: [
           { x1: 195, y1: 463, x2: 1050, y2: 463, sag: 34, isBackground: false, drawTowers: true }
         ],
@@ -1630,7 +1630,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 7 â€“ HIGH ALTITUDE CHALLENGE
+      // LEVEL 7 – HIGH ALTITUDE CHALLENGE
       {
         num: 7,
         name: "HIGH ALTITUDE CHALLENGE",
@@ -1640,7 +1640,7 @@ class LevelManager {
         timeLimit: 0,
         toleranceDeg: 2.1,
         stabilityRisk: true,
-        hint: "Watch Cable Stability! Avoid locking during strong gusts. Route T1 (0Â°) through M1 & M2, and aim T2 (-26.6Â°) via M3 (90Â°).",
+        hint: "Watch Cable Stability! Avoid locking during strong gusts. Route T1 (0°) through M1 & M2, and aim T2 (-26.6°) via M3 (90°).",
         cables: [
           { x1: 190, y1: 258, x2: 1050, y2: 258, sag: 30, isBackground: false, drawTowers: true },
           { x1: 220, y1: 498, x2: 1050, y2: 498, sag: 34, isBackground: false, drawTowers: false }
@@ -1671,7 +1671,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 8 â€“ THE DUAL-TARGET TRIAL
+      // LEVEL 8 – THE DUAL-TARGET TRIAL
       {
         num: 8,
         name: "THE DUAL-TARGET TRIAL",
@@ -1681,7 +1681,7 @@ class LevelManager {
         timeLimit: 0,
         toleranceDeg: 1.8,
         stabilityRisk: true,
-        hint: "Four mirrors, crossing paths, tight tolerance! Set M1(135Â°)â†’M2(315Â°) for G1, and M3(225Â°)â†’M4(45Â°) for G2.",
+        hint: "Four mirrors, crossing paths, tight tolerance! Set M1(135°)→M2(315°) for G1, and M3(225°)→M4(45°) for G2.",
         cables: [
           { x1: 185, y1: 153, x2: 1060, y2: 153, sag: 28, isBackground: false, drawTowers: true },
           { x1: 185, y1: 343, x2: 1060, y2: 343, sag: 32, isBackground: false, drawTowers: false }
@@ -1716,7 +1716,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 9 â€“ THE STORM APPROACH
+      // LEVEL 9 – THE STORM APPROACH
       {
         num: 9,
         name: "THE STORM APPROACH",
@@ -1761,7 +1761,7 @@ class LevelManager {
         ]
       },
 
-      // LEVEL 10 â€“ THE GRAND GONDOLA FINALE
+      // LEVEL 10 – THE GRAND GONDOLA FINALE
       {
         num: 10,
         name: "THE GRAND GONDOLA FINALE",
@@ -1899,7 +1899,7 @@ class HUD {
   }
 
   setupLevel(levelCfg, theodolites, mirrors, switches, targets) {
-    this.elLevelTitle.textContent = `LVL ${String(levelCfg.num).padStart(2, "0")} â€” ${levelCfg.name}`;
+    this.elLevelTitle.textContent = `LVL ${String(levelCfg.num).padStart(2, "0")} — ${levelCfg.name}`;
     this.elDiffBadge.textContent = levelCfg.difficulty.toUpperCase();
     this.elGuideText.textContent = levelCfg.hint;
     this.elGuideBanner.classList.remove("locked-ready");
@@ -1911,24 +1911,24 @@ class HUD {
   update(levelCfg, theodolites, mirrors, switches, targets) {
     const theo = this.game.getSelectedTheodolite();
     if (theo) {
-      this.elSightAngle.textContent = `${theo.effectiveAngle.toFixed(1)}Â°`;
-      this.elSwayOffset.textContent = `${theo.swayAngle >= 0 ? "+" : ""}${theo.swayAngle.toFixed(1)}Â°`;
+      this.elSightAngle.textContent = `${theo.effectiveAngle.toFixed(1)}°`;
+      this.elSwayOffset.textContent = `${theo.swayAngle >= 0 ? "+" : ""}${theo.swayAngle.toFixed(1)}°`;
 
       if (theo.locked) {
         this.elTheoStatus.textContent = "LOCKED";
         this.elTheoStatus.className = "status-pill locked";
         this.elLockBtn.classList.remove("ready-pulse");
-        this.elLockBtn.querySelector("span").textContent = "ðŸ”“ UNLOCK VIADUCT";
+        this.elLockBtn.querySelector("span").textContent = "🔓 UNLOCK VIADUCT";
       } else if (theo.onTargetReady) {
         this.elTheoStatus.textContent = "LOCK READY";
         this.elTheoStatus.className = "status-pill ready";
         this.elLockBtn.classList.add("ready-pulse");
-        this.elLockBtn.querySelector("span").textContent = "â—Ž LOCK VIADUCT";
+        this.elLockBtn.querySelector("span").textContent = "◎ LOCK VIADUCT";
       } else {
         this.elTheoStatus.textContent = "AIMING";
         this.elTheoStatus.className = "status-pill";
         this.elLockBtn.classList.remove("ready-pulse");
-        this.elLockBtn.querySelector("span").textContent = "â—Ž LOCK VIADUCT";
+        this.elLockBtn.querySelector("span").textContent = "◎ LOCK VIADUCT";
       }
     }
 
@@ -1936,7 +1936,7 @@ class HUD {
     const anyReady = theodolites.some((t) => t.onTargetReady && !t.locked);
     if (anyReady) {
       if (this.game.wind.strength >= 0.48) {
-        this.elGuideText.textContent = "On target â€” wait for wind gust to calm before pressing SPACE!";
+        this.elGuideText.textContent = "On target — wait for wind gust to calm before pressing SPACE!";
         this.elGuideBanner.classList.remove("locked-ready");
       } else {
         this.elGuideText.textContent = "VIADUCT ALIGNED! Press SPACE (or Lock button) to confirm connection!";
@@ -1949,8 +1949,8 @@ class HUD {
 
     // Wind, stability, timer, progress
     const w = this.game.wind;
-    this.elWindArrow.textContent = w.direction >= 0 ? "âž”" : "â¬…";
-    this.elWindReadout.textContent = `${w.speedMs.toFixed(1)} m/s Â· ${w.getCategoryLabel()}`;
+    this.elWindArrow.textContent = w.direction >= 0 ? "➔" : "⬅";
+    this.elWindReadout.textContent = `${w.speedMs.toFixed(1)} m/s · ${w.getCategoryLabel()}`;
 
     const stab = Math.round(this.game.stability);
     this.elStabilityVal.textContent = `${stab}%`;
@@ -1992,7 +1992,7 @@ class HUD {
     theodolites.forEach((t, idx) => {
       const btn = document.createElement("button");
       btn.className = `theo-pill${idx === this.game.selectedTheoIdx ? " active" : ""}${t.locked ? " locked" : ""}`;
-      btn.textContent = t.locked ? `${t.id} âœ“` : t.id;
+      btn.textContent = t.locked ? `${t.id} ✓` : t.id;
       btn.addEventListener("click", () => {
         this.game.selectedTheoIdx = idx;
         this.game.audio.playClick();
@@ -2016,14 +2016,14 @@ class HUD {
       if (m) {
         const div = document.createElement("div");
         div.className = "target-row";
-        div.innerHTML = `<span>${m.id} (Fixed)</span><span class="mono">${Math.round(m.angleDeg)}Â°</span>`;
+        div.innerHTML = `<span>${m.id} (Fixed)</span><span class="mono">${Math.round(m.angleDeg)}°</span>`;
         this.elMirrorsList.appendChild(div);
       }
     } else {
       switches.forEach((sw, idx) => {
         const btn = document.createElement("button");
         btn.className = `mirror-btn${idx === this.game.selectedSwitchIdx ? " selected" : ""}`;
-        btn.innerHTML = `<span>${sw.id} â†’ ${sw.mirror.id}</span><span class="m-angle">${Math.round(sw.mirror.angleDeg)}Â° (+45Â°)</span>`;
+        btn.innerHTML = `<span>${sw.id} → ${sw.mirror.id}</span><span class="m-angle">${Math.round(sw.mirror.angleDeg)}° (+45°)</span>`;
         btn.addEventListener("click", () => {
           this.game.activateSwitch(idx);
         });
@@ -2041,7 +2041,7 @@ class HUD {
     items.forEach((item) => {
       const li = document.createElement("li");
       if (item.ok) li.className = "done";
-      li.textContent = `${item.ok ? "âœ“" : "â—‹"} ${item.text}`;
+      li.textContent = `${item.ok ? "✓" : "○"} ${item.text}`;
       this.elChecklist.appendChild(li);
     });
   }
@@ -2207,7 +2207,7 @@ class GameManager {
       this.audio.playClick();
       this.levelManager.resetProgress();
       this._refreshMenuSummary();
-      document.getElementById("btn-reset-progress").textContent = "RESET DONE âœ“";
+      document.getElementById("btn-reset-progress").textContent = "RESET DONE ✓";
       setTimeout(() => {
         document.getElementById("btn-reset-progress").textContent = "RESET SAVE";
       }, 1500);
@@ -2299,7 +2299,7 @@ class GameManager {
     this.audio.init();
     this.audio.setMuted(!this.audio.muted);
     const label = this.audio.muted ? "OFF" : "ON";
-    const icon = this.audio.muted ? "ðŸ”‡" : "ðŸ”Š";
+    const icon = this.audio.muted ? "🔇" : "🔊";
     document.getElementById("menu-sound-label").textContent = label;
     document.getElementById("menu-sound-icon").textContent = icon;
     document.getElementById("btn-set-mute").textContent = `SOUND: ${label}`;
@@ -2342,7 +2342,7 @@ class GameManager {
       score += r.score || 0;
     });
     document.getElementById("menu-progress-val").textContent = `${completed} / 10`;
-    document.getElementById("menu-stars-val").textContent = `${stars} / 30 â˜…`;
+    document.getElementById("menu-stars-val").textContent = `${stars} / 30 ★`;
     document.getElementById("menu-score-val").textContent = score.toLocaleString();
     const nextLvl = p.unlockedUpTo || 1;
     document.getElementById("btn-start-sub").textContent =
@@ -2359,8 +2359,8 @@ class GameManager {
       const res = p.results[lvl.num];
       const card = document.createElement("button");
       card.className = `level-card${unlocked ? "" : " locked"}${res ? " completed" : ""}`;
-      const starStr = res ? "â˜…".repeat(res.stars) + "â˜†".repeat(3 - res.stars) : "â˜†â˜†â˜†";
-      const statusBadge = res ? `<span class="lc-status done">âœ“ DONE</span>` : unlocked ? `<span class="lc-status">OPEN</span>` : `<span class="lc-status">ðŸ”’ LOCKED</span>`;
+      const starStr = res ? "★".repeat(res.stars) + "☆".repeat(3 - res.stars) : "☆☆☆";
+      const statusBadge = res ? `<span class="lc-status done">✓ DONE</span>` : unlocked ? `<span class="lc-status">OPEN</span>` : `<span class="lc-status">🔒 LOCKED</span>`;
 
       card.innerHTML = `
         <div class="lc-top">
@@ -2415,8 +2415,8 @@ class GameManager {
           <p>The brass theodolite is your primary laser emitter and transit sight.</p>
           <ul>
             <li><strong>Mouse Drag:</strong> Click and drag anywhere in the chasm to point the optical scope toward your cursor.</li>
-            <li><strong>Horizontal &amp; Vertical Sight:</strong> Use <code>â†‘ / â†“</code> and <code>â† / â†’</code> to sweep the telescope angle.</li>
-            <li><strong>Fine Calibration:</strong> Hold <code>A / D</code> or use HUD <code>Â±0.5Â°</code> buttons for pinpoint precision.</li>
+            <li><strong>Horizontal &amp; Vertical Sight:</strong> Use <code>↑ / ↓</code> and <code>← / →</code> to sweep the telescope angle.</li>
+            <li><strong>Fine Calibration:</strong> Hold <code>A / D</code> or use HUD <code>±0.5°</code> buttons for pinpoint precision.</li>
             <li><strong>Confirm Alignment:</strong> Press <code>SPACE</code> when the beam turns emerald green on target.</li>
           </ul>`,
         demo: "theodolite"
@@ -2436,14 +2436,14 @@ class GameManager {
       },
       {
         tab: "D. Mirror Panels",
-        title: "D. Mirror Panel Mechanics (45Â° Steps)",
+        title: "D. Mirror Panel Mechanics (45° Steps)",
         html: `
           <h3>D. Rotating Mirror Panels &amp; Switches</h3>
           <p>Mirror panels reflect incoming laser beams using true angle-of-incidence optics.</p>
           <ul>
             <li>Each mirror has a gleaming <strong>cyan glass front</strong> and an insulated <strong>steel backplate</strong> (non-reflective).</li>
-            <li>Every activation of a connected <strong>Mirror Switch</strong> rotates its mirror by <strong>exactly 45Â°</strong>.</li>
-            <li>Click a switch directly on canvas, click it in the right HUD panel, or press <code>E</code> to step the selected mirror +45Â°.</li>
+            <li>Every activation of a connected <strong>Mirror Switch</strong> rotates its mirror by <strong>exactly 45°</strong>.</li>
+            <li>Click a switch directly on canvas, click it in the right HUD panel, or press <code>E</code> to step the selected mirror +45°.</li>
             <li>Plan multi-mirror sequences so beams route cleanly around canyon overhangs!</li>
           </ul>`,
         demo: "mirror"
@@ -2468,8 +2468,8 @@ class GameManager {
         html: `
           <h3>F. Sector Completion &amp; Failure</h3>
           <ul>
-            <li><strong>Winning:</strong> Energize and lock every Target Endpoint in the sector. You earn 1â€“3 Stars based on time, switch efficiency, and wind management!</li>
-            <li><strong>Losing:</strong> Failing to beat the storm countdown (Levels 9â€“10) or allowing Cable Stability to hit 0% aborts the survey.</li>
+            <li><strong>Winning:</strong> Energize and lock every Target Endpoint in the sector. You earn 1–3 Stars based on time, switch efficiency, and wind management!</li>
+            <li><strong>Losing:</strong> Failing to beat the storm countdown (Levels 9–10) or allowing Cable Stability to hit 0% aborts the survey.</li>
             <li><strong>Quick Reset:</strong> Press <code>R</code> or click <strong>Restart</strong> at any moment to reset the current sector cleanly.</li>
           </ul>`
       },
@@ -2479,11 +2479,11 @@ class GameManager {
         html: `
           <h3>G. Keyboard &amp; Mouse Controls</h3>
           <div class="controls-grid">
-            <div class="ctrl-item"><kbd>â†</kbd> <kbd>â†’</kbd> <span>Rotate / adjust theodolite</span></div>
-            <div class="ctrl-item"><kbd>â†‘</kbd> <kbd>â†“</kbd> <span>Adjust sight vertically</span></div>
-            <div class="ctrl-item"><kbd>A</kbd> <kbd>D</kbd> <span>Fine-tune rotation (Â±0.1Â°)</span></div>
+            <div class="ctrl-item"><kbd>←</kbd> <kbd>→</kbd> <span>Rotate / adjust theodolite</span></div>
+            <div class="ctrl-item"><kbd>↑</kbd> <kbd>↓</kbd> <span>Adjust sight vertically</span></div>
+            <div class="ctrl-item"><kbd>A</kbd> <kbd>D</kbd> <span>Fine-tune rotation (±0.1°)</span></div>
             <div class="ctrl-item"><kbd>SPACE</kbd> <span>Activate / lock laser alignment</span></div>
-            <div class="ctrl-item"><kbd>E</kbd> <span>Toggle selected mirror switch (+45Â°)</span></div>
+            <div class="ctrl-item"><kbd>E</kbd> <span>Toggle selected mirror switch (+45°)</span></div>
             <div class="ctrl-item"><kbd>TAB</kbd> <span>Switch active theodolite</span></div>
             <div class="ctrl-item"><kbd>Click</kbd> <span>Select instruments &amp; switches</span></div>
             <div class="ctrl-item"><kbd>Drag</kbd> <span>Aim theodolite sight directly</span></div>
@@ -2533,8 +2533,8 @@ class GameManager {
     ctrlBox.innerHTML = "";
     if (page.demo === "theodolite") {
       ctrlBox.innerHTML = `
-        <button class="btn btn-sm btn-secondary" id="demo-aim-up">â†‘ Aim Up</button>
-        <button class="btn btn-sm btn-secondary" id="demo-aim-down">â†“ Aim Down</button>
+        <button class="btn btn-sm btn-secondary" id="demo-aim-up">↑ Aim Up</button>
+        <button class="btn btn-sm btn-secondary" id="demo-aim-down">↓ Aim Down</button>
         <button class="btn btn-sm btn-primary" id="demo-aim-snap">Snap to Target</button>
       `;
       document.getElementById("demo-aim-up").onclick = () => (this.tutDemoAngle -= 6);
@@ -2542,13 +2542,13 @@ class GameManager {
       document.getElementById("demo-aim-snap").onclick = () => (this.tutDemoAngle = 0);
     } else if (page.demo === "mirror") {
       ctrlBox.innerHTML = `
-        <button class="btn btn-sm btn-primary" id="demo-rot-45">Toggle Switch (+45Â°)</button>
-        <span class="mono" id="demo-m-angle" style="align-self:center;color:#4cd4ff;">Angle: ${this.tutDemoMirrorAngle}Â°</span>
+        <button class="btn btn-sm btn-primary" id="demo-rot-45">Toggle Switch (+45°)</button>
+        <span class="mono" id="demo-m-angle" style="align-self:center;color:#4cd4ff;">Angle: ${this.tutDemoMirrorAngle}°</span>
       `;
       document.getElementById("demo-rot-45").onclick = () => {
         this.audio.playSwitch();
         this.tutDemoMirrorAngle = normalizeDeg360(this.tutDemoMirrorAngle + 45);
-        document.getElementById("demo-m-angle").textContent = `Angle: ${this.tutDemoMirrorAngle}Â°`;
+        document.getElementById("demo-m-angle").textContent = `Angle: ${this.tutDemoMirrorAngle}°`;
       };
     }
   }
@@ -2593,7 +2593,7 @@ class GameManager {
       aim = Math.sin(this.tutDemoWindTime * 4.5) * (gust * 12);
       ctx.fillStyle = gust < 0.4 ? "#34f5a3" : "#ffae3d";
       ctx.font = "700 12px Consolas, monospace";
-      ctx.fillText(gust < 0.4 ? "WIND: CALM â€” LOCK NOW!" : "WIND: GUST SWAYING CABLE", 16, 26);
+      ctx.fillText(gust < 0.4 ? "WIND: CALM — LOCK NOW!" : "WIND: GUST SWAYING CABLE", 16, 26);
     }
 
     const mx = 235;
@@ -2648,3 +2648,585 @@ class GameManager {
     // Mirror
     ctx.save();
     ctx.translate(mx, my);
+    ctx.rotate(nRad);
+    ctx.fillStyle = "#2b3b4a";
+    ctx.fillRect(-5, -28, 5, 56);
+    ctx.fillStyle = "#74ecff";
+    ctx.fillRect(0, -28, 4, 56);
+    ctx.restore();
+
+    // Theodolite
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(rad);
+    ctx.fillStyle = "#e4b44f";
+    ctx.fillRect(-10, -6, 28, 12);
+    ctx.restore();
+  }
+
+  startLevel(levelNum) {
+    this.audio.init();
+    this.currentLevelNum = levelNum;
+    const cfg = this.levelManager.getLevel(levelNum);
+    this.currentLevelCfg = cfg;
+
+    this.wind = new WindSystem(cfg.wind);
+    this.cables = cfg.cables.map((c) => new CableSystem(c));
+    this.gondolas = cfg.gondolas.map((g) => new Gondola(this.cables[g.cableIdx], g));
+    this.theodolites = cfg.theodolites.map((t) => new Theodolite(t));
+    this.mirrors = cfg.mirrors.map((m) => new MirrorPanel(m));
+    this.switches = cfg.switches.map((s) => {
+      const m = this.mirrors.find((mir) => mir.id === s.mirrorId);
+      return new MirrorSwitch(s, m);
+    });
+    const targetRadius = clamp(Math.round((cfg.toleranceDeg || 3) * 6), 14, 26);
+    this.targets = cfg.targets.map((t) => new TargetEndpoint({ ...t, radius: t.radius ?? targetRadius }));
+    this.obstacles = cfg.obstacles || [];
+
+    this.selectedTheoIdx = 0;
+    this.selectedSwitchIdx = 0;
+    this.elapsedTime = 0;
+    this.switchOps = 0;
+    this.stability = 100;
+    this.windPenaltyCount = 0;
+    this.fireworks = [];
+
+    this.hud.setupLevel(cfg, this.theodolites, this.mirrors, this.switches, this.targets);
+    this.showScreen("playing");
+  }
+
+  restartLevel() {
+    this.startLevel(this.currentLevelNum);
+  }
+
+  returnToMenu() {
+    this._refreshMenuSummary();
+    this.showScreen("menu");
+  }
+
+  togglePause() {
+    if (this.state === "playing") {
+      this.showScreen("paused");
+    } else if (this.state === "paused") {
+      this.showScreen("playing");
+    }
+  }
+
+  getSelectedTheodolite() {
+    return this.theodolites[this.selectedTheoIdx] || null;
+  }
+
+  aimSelectedToward(lx, ly) {
+    const theo = this.getSelectedTheodolite();
+    if (!theo || theo.locked) return;
+    const dist = Math.hypot(lx - theo.x, ly - theo.y);
+    if (dist < 14) return;
+    const angle = radToDeg(Math.atan2(ly - theo.y, lx - theo.x));
+    theo.setAngle(angle);
+  }
+
+  activateSwitch(idx) {
+    const sw = this.switches[idx];
+    if (!sw) return;
+    this.selectedSwitchIdx = idx;
+    sw.activate();
+    this.switchOps++;
+    this.audio.playSwitch();
+    this.audio.playMirrorRotate();
+  }
+
+  handleCanvasClick(lx, ly) {
+    // 1. Check Mirror Switches
+    for (let i = 0; i < this.switches.length; i++) {
+      if (this.switches[i].containsPoint(lx, ly)) {
+        this.activateSwitch(i);
+        return true;
+      }
+    }
+
+    // 2. Check Theodolites
+    for (let i = 0; i < this.theodolites.length; i++) {
+      const t = this.theodolites[i];
+      if (Math.hypot(lx - t.x, ly - t.y) <= 34) {
+        this.selectedTheoIdx = i;
+        this.audio.playClick();
+        return true;
+      }
+    }
+
+    // 3. Check Mirrors (select linked switch)
+    for (let i = 0; i < this.mirrors.length; i++) {
+      const m = this.mirrors[i];
+      if (Math.hypot(lx - m.x, ly - m.y) <= 40) {
+        const swIdx = this.switches.findIndex((s) => s.mirror === m);
+        if (swIdx >= 0) {
+          this.selectedSwitchIdx = swIdx;
+          this.audio.playClick();
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  handleKeyDown(code) {
+    if (code === "Escape") {
+      if (this.state === "playing" || this.state === "paused") {
+        this.returnToMenu();
+      } else if (["levels", "tutorial", "settings", "credits"].includes(this.state)) {
+        this.showScreen(this.returnScreen === "paused" ? "paused" : "menu");
+      }
+      return;
+    }
+
+    if (code === "KeyP" && (this.state === "playing" || this.state === "paused")) {
+      this.togglePause();
+      return;
+    }
+
+    if (this.state !== "playing") return;
+
+    if (code === "KeyR") {
+      this.restartLevel();
+    } else if (code === "Space") {
+      this.confirmSelectedAlignment();
+    } else if (code === "KeyE") {
+      if (this.switches.length > 0) {
+        this.activateSwitch(this.selectedSwitchIdx);
+      }
+    } else if (code === "Tab") {
+      if (this.theodolites.length > 1) {
+        this.selectedTheoIdx = (this.selectedTheoIdx + 1) % this.theodolites.length;
+        this.audio.playClick();
+      }
+    } else if (code.startsWith("Digit")) {
+      const n = parseInt(code.replace("Digit", ""), 10) - 1;
+      if (n >= 0 && n < this.switches.length) {
+        this.activateSwitch(n);
+      }
+    }
+  }
+
+  confirmSelectedAlignment() {
+    const theo = this.getSelectedTheodolite();
+    if (!theo) return;
+
+    if (theo.locked) {
+      // Unlock to allow re-aiming
+      const prevTgt = this.targets.find((t) => t.id === theo.lockedTargetId);
+      if (prevTgt) prevTgt.locked = false;
+      theo.locked = false;
+      theo.lockedAngle = null;
+      theo.lockedTargetId = null;
+      this.audio.playClick();
+      return;
+    }
+
+    if (!theo.laserActive) {
+      theo.laserActive = true;
+      this.audio.playLaserFire();
+      return;
+    }
+
+    // Check if wind is too violent on stabilityRisk levels
+    if (this.currentLevelCfg.stabilityRisk && this.wind.strength > 0.62) {
+      this.stability = Math.max(0, this.stability - 22);
+      this.windPenaltyCount++;
+      this.audio.playError();
+      this.audio.playCableCreak();
+      if (this.stability <= 0) {
+        this._triggerGameOver("Crosswind gust overloaded cable stability during alignment lock.");
+      }
+      return;
+    }
+
+    // Check if hitting target cleanly
+    if (theo.onTargetReady && theo.lastHitTargetId) {
+      const tgt = this.targets.find((t) => t.id === theo.lastHitTargetId);
+      if (tgt && !tgt.locked) {
+        theo.locked = true;
+        theo.lockedAngle = theo.effectiveAngle;
+        theo.lockedTargetId = tgt.id;
+        tgt.locked = true;
+
+        // Also lock any relay gates lit by this same theodolite
+        this.targets.forEach((other) => {
+          if (other.isRelayGate && other.litByTheoId === theo.id) {
+            other.locked = true;
+          }
+        });
+
+        this.stability = Math.min(100, this.stability + 8);
+        this.audio.playTargetLock();
+
+        // Auto-advance selection to next unlocked theodolite
+        const nextUnlocked = this.theodolites.findIndex((t) => !t.locked);
+        if (nextUnlocked >= 0) this.selectedTheoIdx = nextUnlocked;
+
+        // Check level win
+        if (this.targets.every((t) => t.locked)) {
+          this._triggerLevelWin();
+        }
+      }
+    } else {
+      this.audio.playError();
+      if (this.currentLevelCfg.stabilityRisk) {
+        this.stability = Math.max(0, this.stability - 10);
+        if (this.stability <= 0) {
+          this._triggerGameOver("Repeated misaligned locks depleted instrument stability.");
+        }
+      }
+    }
+  }
+
+  _triggerLevelWin() {
+    this.audio.playLevelComplete();
+    const baseScore = 1000 * this.currentLevelNum;
+    const timeBonus = Math.max(0, Math.round((160 - this.elapsedTime) * 8));
+    const switchBonus = Math.max(0, 450 - this.switchOps * 25);
+    const windBonus = Math.round(this.stability * 6);
+    const totalScore = baseScore + timeBonus + switchBonus + windBonus;
+
+    let stars = 1;
+    if (this.stability >= 70 && this.elapsedTime < (this.currentLevelCfg.timeLimit || 180)) stars = 2;
+    if (this.stability >= 88 && this.windPenaltyCount === 0 && this.elapsedTime < 110) stars = 3;
+
+    this.levelManager.recordCompletion(this.currentLevelNum, stars, totalScore, this.elapsedTime);
+
+    if (this.currentLevelNum === 10) {
+      this._spawnFireworks();
+      this._showVictoryModal();
+      return;
+    }
+
+    document.getElementById("win-sector-label").textContent = `SECTOR ${String(this.currentLevelNum).padStart(2, "0")} SECURED`;
+    document.getElementById("win-title").textContent = `${this.currentLevelCfg.name} COMPLETE`;
+    document.getElementById("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    document.getElementById("win-breakdown").innerHTML = `
+      <div class="score-row"><span>Completion Time</span><span class="mono">${this.elapsedTime.toFixed(1)}s</span></div>
+      <div class="score-row"><span>Mirror Switch Operations</span><span class="mono">${this.switchOps}</span></div>
+      <div class="score-row"><span>Cable Stability &amp; Wind Bonus</span><span class="mono">+${windBonus}</span></div>
+      <div class="score-row"><span>Efficiency &amp; Speed Bonus</span><span class="mono">+${timeBonus + switchBonus}</span></div>
+      <div class="score-row total"><span>TOTAL SECTOR SCORE</span><span class="mono">${totalScore.toLocaleString()}</span></div>
+    `;
+    this.showScreen("win");
+  }
+
+  _showVictoryModal() {
+    let totalStars = 0;
+    let totalScore = 0;
+    Object.values(this.levelManager.progress.results).forEach((r) => {
+      totalStars += r.stars || 0;
+      totalScore += r.score || 0;
+    });
+    document.getElementById("victory-stars").textContent = `${totalStars} / 30 ★`;
+    document.getElementById("victory-summary").innerHTML = `
+      <div class="score-row"><span>Sectors Completed</span><span class="mono">10 / 10</span></div>
+      <div class="score-row"><span>Final Sector Time</span><span class="mono">${this.elapsedTime.toFixed(1)}s</span></div>
+      <div class="score-row total"><span>CUMULATIVE CAMPAIGN SCORE</span><span class="mono">${totalScore.toLocaleString()}</span></div>
+    `;
+    this.showScreen("victory");
+  }
+
+  _spawnFireworks() {
+    for (let i = 0; i < 6; i++) {
+      this.fireworks.push({
+        x: 200 + Math.random() * 880,
+        y: 120 + Math.random() * 240,
+        r: 4,
+        maxR: 70 + Math.random() * 40,
+        color: ["#34f5a3", "#e4b44f", "#4cd4ff", "#ff8b60"][i % 4],
+        alpha: 1
+      });
+    }
+  }
+
+  _triggerGameOver(reason) {
+    this.audio.playGameOver();
+    document.getElementById("gameover-reason").textContent = reason;
+    this.showScreen("gameover");
+  }
+
+  _loop(ts) {
+    const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+    this.lastTs = ts;
+    this.globalTime += dt;
+
+    this._update(dt);
+    this._render();
+
+    if (this.state === "tutorial") {
+      this._drawTutorialDemo(dt);
+    }
+
+    requestAnimationFrame((t) => this._loop(t));
+  }
+
+  _update(dt) {
+    if (this.state === "playing") {
+      this.elapsedTime += dt;
+      this.controller.update(dt);
+      this.wind.update(dt);
+      this.audio.updateWindAudio(this.wind.strength);
+
+      for (const c of this.cables) c.update(dt, this.wind);
+      for (const g of this.gondolas) g.update(dt, this.wind);
+      for (const t of this.theodolites) t.update(dt, this.globalTime, this.wind);
+      for (const m of this.mirrors) m.update(dt);
+      for (const s of this.switches) s.update(dt);
+      for (const tgt of this.targets) tgt.update(dt);
+
+      const obstacleGondolas = this.gondolas.filter((g) => g.isObstacle);
+      this.laserSystem.traceAll(this.theodolites, this.mirrors, this.targets, this.obstacles, obstacleGondolas);
+
+      if (this.currentLevelCfg.timeLimit > 0 && this.elapsedTime >= this.currentLevelCfg.timeLimit) {
+        this._triggerGameOver("Time limit expired before all storm viaducts were locked.");
+      }
+
+      this.hud.update(this.currentLevelCfg, this.theodolites, this.mirrors, this.switches, this.targets);
+    } else if (this.state === "victory") {
+      this.wind.update(dt);
+      for (const f of this.fireworks) {
+        f.r += dt * 75;
+        f.alpha -= dt * 0.65;
+        if (f.alpha <= 0) {
+          f.x = 180 + Math.random() * 920;
+          f.y = 100 + Math.random() * 260;
+          f.r = 4;
+          f.alpha = 1;
+        }
+      }
+    } else {
+      // Animate menu backdrop
+      this.wind.update(dt);
+      this.audio.updateWindAudio(this.state === "menu" ? 0.12 : 0.05);
+      for (const c of this.menuCables) c.update(dt, this.wind);
+      for (const g of this.menuGondolas) g.update(dt, this.wind);
+    }
+  }
+
+  _drawEnvironment(ctx, palette) {
+    // Full-viewport sky gradient
+    const sky = ctx.createLinearGradient(0, -140, 0, LOGICAL_HEIGHT + 120);
+    sky.addColorStop(0, palette.skyTop);
+    sky.addColorStop(0.55, palette.skyMid);
+    sky.addColorStop(1, palette.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(-400, -200, LOGICAL_WIDTH + 800, LOGICAL_HEIGHT + 400);
+
+    // Sun / moon atmospheric glow
+    const sunGrad = ctx.createRadialGradient(palette.sunX, palette.sunY, 6, palette.sunX, palette.sunY, 180);
+    sunGrad.addColorStop(0, "rgba(255, 236, 179, 0.85)");
+    sunGrad.addColorStop(0.25, "rgba(255, 200, 120, 0.25)");
+    sunGrad.addColorStop(1, "rgba(255, 180, 90, 0)");
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(palette.sunX, palette.sunY, 180, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Drifting alpine clouds
+    ctx.fillStyle = "rgba(225, 238, 250, 0.09)";
+    for (let i = 0; i < 6; i++) {
+      const cx = ((i * 290 + this.globalTime * (6 + i * 1.5)) % (LOGICAL_WIDTH + 400)) - 200;
+      const cy = 95 + (i % 3) * 58;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 110 + (i % 2) * 45, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Far snow-capped mountain range
+    ctx.fillStyle = palette.ridgeFar;
+    ctx.beginPath();
+    ctx.moveTo(-400, LOGICAL_HEIGHT + 200);
+    ctx.lineTo(-400, 420);
+    ctx.lineTo(-80, 290);
+    ctx.lineTo(140, 390);
+    ctx.lineTo(360, 210);
+    ctx.lineTo(540, 345);
+    ctx.lineTo(750, 185);
+    ctx.lineTo(950, 330);
+    ctx.lineTo(1160, 205);
+    ctx.lineTo(1480, 340);
+    ctx.lineTo(1680, 270);
+    ctx.lineTo(1680, LOGICAL_HEIGHT + 200);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow caps on far peaks
+    ctx.fillStyle = "rgba(220, 236, 250, 0.28)";
+    [
+      [360, 210, 48],
+      [750, 185, 58],
+      [1160, 205, 52]
+    ].forEach(([px, py, size]) => {
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px - size, py + size * 0.78);
+      ctx.lineTo(px - size * 0.25, py + size * 0.56);
+      ctx.lineTo(px + size * 0.15, py + size * 0.7);
+      ctx.lineTo(px + size, py + size * 0.8);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Mid-ground jagged ridge & valley fog
+    ctx.fillStyle = palette.ridgeNear;
+    ctx.beginPath();
+    ctx.moveTo(-400, LOGICAL_HEIGHT + 200);
+    ctx.lineTo(-400, 500);
+    ctx.lineTo(120, 415);
+    ctx.lineTo(310, 530);
+    ctx.lineTo(520, 465);
+    ctx.lineTo(680, 585);
+    ctx.lineTo(890, 435);
+    ctx.lineTo(1090, 520);
+    ctx.lineTo(1680, 410);
+    ctx.lineTo(1680, LOGICAL_HEIGHT + 200);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deep chasm mist gradient
+    const mist = ctx.createLinearGradient(0, 470, 0, LOGICAL_HEIGHT + 40);
+    mist.addColorStop(0, "rgba(180, 212, 238, 0)");
+    mist.addColorStop(1, "rgba(14, 28, 43, 0.72)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(-400, 470, LOGICAL_WIDTH + 800, 320);
+
+    // Foreground left & right station cliff ledges
+    const cliffGrad = ctx.createLinearGradient(0, 140, 0, LOGICAL_HEIGHT);
+    cliffGrad.addColorStop(0, "#233445");
+    cliffGrad.addColorStop(1, "#0b141e");
+    ctx.fillStyle = cliffGrad;
+
+    // Left cliff flank
+    ctx.beginPath();
+    ctx.moveTo(-400, 110);
+    ctx.lineTo(145, 130);
+    ctx.lineTo(165, 290);
+    ctx.lineTo(148, 460);
+    ctx.lineTo(180, 620);
+    ctx.lineTo(135, LOGICAL_HEIGHT + 100);
+    ctx.lineTo(-400, LOGICAL_HEIGHT + 100);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right cliff flank
+    ctx.beginPath();
+    ctx.moveTo(1680, 110);
+    ctx.lineTo(1115, 130);
+    ctx.lineTo(1090, 320);
+    ctx.lineTo(1110, 510);
+    ctx.lineTo(1075, LOGICAL_HEIGHT + 100);
+    ctx.lineTo(1680, LOGICAL_HEIGHT + 100);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  _drawObstacles(ctx) {
+    for (const obs of this.obstacles) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(obs.x, obs.y, obs.x + obs.w, obs.y + obs.h);
+      grad.addColorStop(0, "#35495c");
+      grad.addColorStop(0.5, "#213140");
+      grad.addColorStop(1, "#111c26");
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#5c768f";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(obs.x + 8, obs.y);
+      ctx.lineTo(obs.x + obs.w - 10, obs.y + 4);
+      ctx.lineTo(obs.x + obs.w, obs.y + obs.h * 0.4);
+      ctx.lineTo(obs.x + obs.w - 6, obs.y + obs.h);
+      ctx.lineTo(obs.x + 12, obs.y + obs.h - 4);
+      ctx.lineTo(obs.x, obs.y + obs.h * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rock strata lines
+      ctx.strokeStyle = "rgba(180, 206, 228, 0.14)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(obs.x + 12, obs.y + obs.h * 0.3);
+      ctx.lineTo(obs.x + obs.w - 12, obs.y + obs.h * 0.36);
+      ctx.moveTo(obs.x + 10, obs.y + obs.h * 0.65);
+      ctx.lineTo(obs.x + obs.w - 14, obs.y + obs.h * 0.7);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _render() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    ctx.save();
+    ctx.translate(this.viewTransform.offsetX, this.viewTransform.offsetY);
+    ctx.scale(this.viewTransform.scale, this.viewTransform.scale);
+
+    const inGameplay = ["playing", "paused", "win", "victory", "gameover"].includes(this.state) && this.currentLevelCfg;
+    const palette = inGameplay ? this.currentLevelCfg.palette : this.menuPalette;
+
+    this._drawEnvironment(ctx, palette);
+
+    if (inGameplay) {
+      // Background cables & gondolas
+      this.cables.filter((c) => c.isBackground).forEach((c) => c.draw(ctx));
+      this.gondolas.filter((g) => g.cable.isBackground).forEach((g) => g.draw(ctx));
+
+      // Foreground cables
+      this.cables.filter((c) => !c.isBackground).forEach((c) => c.draw(ctx));
+
+      // Rock obstacles
+      this._drawObstacles(ctx);
+
+      // Switches, Mirrors, Targets
+      this.switches.forEach((sw, idx) => sw.draw(ctx, idx === this.selectedSwitchIdx));
+      this.mirrors.forEach((m) => {
+        const linkedSw = this.switches[this.selectedSwitchIdx]?.mirror === m;
+        m.draw(ctx, linkedSw);
+      });
+      this.targets.forEach((tgt) => tgt.draw(ctx));
+
+      // Foreground gondolas
+      this.gondolas.filter((g) => !g.cable.isBackground).forEach((g) => g.draw(ctx));
+
+      // Theodolites & Laser beams
+      this.laserSystem.draw(ctx, this.globalTime);
+      this.theodolites.forEach((t, idx) => t.draw(ctx, idx === this.selectedTheoIdx, this.showGuides));
+
+      // Wind streaks & weather
+      this.wind.draw(ctx);
+
+      // Victory fireworks
+      if (this.state === "victory") {
+        for (const f of this.fireworks) {
+          ctx.save();
+          ctx.strokeStyle = f.color;
+          ctx.globalAlpha = Math.max(0, f.alpha);
+          ctx.lineWidth = 2.5;
+          for (let a = 0; a < 12; a++) {
+            const ang = (a / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(f.x + Math.cos(ang) * (f.r * 0.4), f.y + Math.sin(ang) * (f.r * 0.4));
+            ctx.lineTo(f.x + Math.cos(ang) * f.r, f.y + Math.sin(ang) * f.r);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    } else {
+      // Animated Main Menu Scene
+      this.menuCables.forEach((c) => c.draw(ctx));
+      this.menuGondolas.forEach((g) => g.draw(ctx));
+      this.wind.draw(ctx);
+    }
+
+    ctx.restore();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  window.GondolaGame = new GameManager();
+});
