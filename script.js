@@ -340,3 +340,243 @@ class WindSystem {
   }
 }
 
+/* ============================================================================
+ * 3. CableSystem
+ * Aerial tramway steel towers, catenary track cables, bullwheels & wind sway
+ * ============================================================================ */
+class CableSystem {
+  constructor(config) {
+    this.x1 = config.x1;
+    this.y1 = config.y1;
+    this.x2 = config.x2;
+    this.y2 = config.y2;
+    this.sag = config.sag ?? 34;
+    this.isBackground = config.isBackground ?? false;
+    this.drawTowers = config.drawTowers ?? true;
+    this.swayPhase = Math.random() * Math.PI * 2;
+    this.swayOffset = 0;
+  }
+
+  update(dt, windSystem) {
+    const speed = 1.8 + windSystem.strength * 3.4;
+    this.swayPhase += dt * speed;
+    const amp = (this.isBackground ? 4 : 11) * windSystem.strength;
+    this.swayOffset = Math.sin(this.swayPhase) * amp;
+  }
+
+  getPointAt(t) {
+    const x = this.x1 + (this.x2 - this.x1) * t;
+    const baseLineY = this.y1 + (this.y2 - this.y1) * t;
+    const parabola = 4 * t * (1 - t);
+    const y = baseLineY + (this.sag + this.swayOffset) * parabola;
+    const dx = this.x2 - this.x1;
+    const dy = (this.y2 - this.y1) + (this.sag + this.swayOffset) * 4 * (1 - 2 * t);
+    const slopeAngle = Math.atan2(dy, dx);
+    return { x, y, slopeAngle };
+  }
+
+  _drawTower(ctx, tx, ty) {
+    const bottomY = LOGICAL_HEIGHT + 40;
+    const wTop = 18;
+    const wBot = 46;
+    ctx.save();
+    ctx.strokeStyle = this.isBackground ? "rgba(62, 86, 110, 0.55)" : "#4d667d";
+    ctx.lineWidth = this.isBackground ? 1.5 : 2.6;
+
+    // Main legs
+    ctx.beginPath();
+    ctx.moveTo(tx - wTop * 0.5, ty);
+    ctx.lineTo(tx - wBot * 0.5, bottomY);
+    ctx.moveTo(tx + wTop * 0.5, ty);
+    ctx.lineTo(tx + wBot * 0.5, bottomY);
+    ctx.stroke();
+
+    // Truss cross-bracing
+    ctx.lineWidth = this.isBackground ? 1 : 1.5;
+    const steps = 8;
+    for (let i = 0; i < steps; i++) {
+      const f1 = i / steps;
+      const f2 = (i + 1) / steps;
+      const yA = ty + (bottomY - ty) * f1;
+      const yB = ty + (bottomY - ty) * f2;
+      const hwA = (wTop + (wBot - wTop) * f1) * 0.5;
+      const hwB = (wTop + (wBot - wTop) * f2) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(tx - hwA, yA);
+      ctx.lineTo(tx + hwB, yB);
+      ctx.moveTo(tx + hwA, yA);
+      ctx.lineTo(tx - hwB, yB);
+      ctx.moveTo(tx - hwA, yA);
+      ctx.lineTo(tx + hwA, yA);
+      ctx.stroke();
+    }
+
+    // Crossbar & sheave bullwheel
+    ctx.fillStyle = this.isBackground ? "rgba(70, 96, 122, 0.7)" : "#6e869e";
+    ctx.fillRect(tx - 16, ty - 6, 32, 8);
+    ctx.beginPath();
+    ctx.arc(tx, ty - 2, this.isBackground ? 5 : 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#c99636";
+    ctx.fill();
+    ctx.strokeStyle = "#1d2b38";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  draw(ctx) {
+    if (this.drawTowers) {
+      this._drawTower(ctx, this.x1, this.y1);
+      this._drawTower(ctx, this.x2, this.y2);
+    }
+
+    ctx.save();
+    // Main carrier cable
+    ctx.strokeStyle = this.isBackground ? "rgba(115, 146, 174, 0.45)" : "#95aec4";
+    ctx.lineWidth = this.isBackground ? 1.5 : 3;
+    ctx.beginPath();
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      const pt = this.getPointAt(i / steps);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+
+    // Secondary haulage cable slightly below
+    if (!this.isBackground) {
+      ctx.strokeStyle = "rgba(180, 206, 228, 0.45)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const pt = this.getPointAt(i / steps);
+        if (i === 0) ctx.moveTo(pt.x, pt.y + 6);
+        else ctx.lineTo(pt.x, pt.y + 6);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+ * 4. Gondola
+ * Detailed suspended cable car; can be scenic background or laser-blocking obstacle
+ * ============================================================================ */
+class Gondola {
+  constructor(cable, config = {}) {
+    this.cable = cable;
+    this.t = config.t ?? 0.25;
+    this.speed = config.speed ?? 0.08;
+    this.dir = config.dir ?? 1;
+    this.tMin = config.tMin ?? 0.06;
+    this.tMax = config.tMax ?? 0.94;
+    this.isObstacle = config.isObstacle ?? false;
+    this.scale = config.scale ?? (cable.isBackground ? 0.65 : 1.0);
+    this.color = config.color ?? (this.isObstacle ? "#d66824" : "#b93d2b");
+    this.swingAngle = 0;
+    this.x = 0;
+    this.y = 0;
+    this.width = 48 * this.scale;
+    this.height = 38 * this.scale;
+    this._syncPosition(0);
+  }
+
+  _syncPosition(windStrength) {
+    const pt = this.cable.getPointAt(this.t);
+    this.anchorX = pt.x;
+    this.anchorY = pt.y;
+    const armLen = 30 * this.scale;
+    const targetSwing = windStrength * 0.16 * Math.sin(performance.now() * 0.004 + this.t * 6);
+    this.swingAngle += (targetSwing - this.swingAngle) * 0.1;
+    this.x = pt.x + Math.sin(this.swingAngle) * armLen;
+    this.y = pt.y + armLen + this.height * 0.5;
+  }
+
+  update(dt, windSystem) {
+    this.t += this.speed * this.dir * dt;
+    if (this.t >= this.tMax) {
+      this.t = this.tMax;
+      this.dir = -1;
+    } else if (this.t <= this.tMin) {
+      this.t = this.tMin;
+      this.dir = 1;
+    }
+    this._syncPosition(windSystem.strength);
+  }
+
+  getBoundingBox() {
+    return {
+      x: this.x - this.width * 0.5,
+      y: this.y - this.height * 0.5,
+      w: this.width,
+      h: this.height
+    };
+  }
+
+  draw(ctx) {
+    const s = this.scale;
+    ctx.save();
+    if (this.cable.isBackground) ctx.globalAlpha = 0.68;
+
+    // Roller bogie on cable
+    ctx.fillStyle = "#506579";
+    ctx.fillRect(this.anchorX - 13 * s, this.anchorY - 5 * s, 26 * s, 8 * s);
+    ctx.fillStyle = "#d9a944";
+    ctx.beginPath();
+    ctx.arc(this.anchorX - 7 * s, this.anchorY, 3 * s, 0, Math.PI * 2);
+    ctx.arc(this.anchorX + 7 * s, this.anchorY, 3 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hanger arm
+    ctx.strokeStyle = "#8ea6bc";
+    ctx.lineWidth = 2.6 * s;
+    ctx.beginPath();
+    ctx.moveTo(this.anchorX, this.anchorY + 2 * s);
+    ctx.lineTo(this.x, this.y - this.height * 0.5);
+    ctx.stroke();
+
+    // Cabin body
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.swingAngle * 0.6);
+
+    const w = this.width;
+    const h = this.height;
+    const r = 7 * s;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5 + 3, -h * 0.5 + 4, w, h, r);
+    ctx.fill();
+
+    // Hull gradient
+    const grad = ctx.createLinearGradient(-w * 0.5, -h * 0.5, w * 0.5, h * 0.5);
+    grad.addColorStop(0, this.color);
+    grad.addColorStop(1, "#5c1b12");
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = this.isObstacle ? "#ffd166" : "#1c2733";
+    ctx.lineWidth = (this.isObstacle ? 2.2 : 1.5) * s;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5, -h * 0.5, w, h, r);
+    ctx.fill();
+    ctx.stroke();
+
+    // Illuminated windows
+    ctx.fillStyle = "#ffe59a";
+    ctx.fillRect(-w * 0.38, -h * 0.3, w * 0.32, h * 0.42);
+    ctx.fillRect(w * 0.06, -h * 0.3, w * 0.32, h * 0.42);
+
+    // Hazard stripe for obstacle gondolas
+    if (this.isObstacle) {
+      ctx.fillStyle = "#f7c948";
+      ctx.fillRect(-w * 0.45, h * 0.22, w * 0.9, 5 * s);
+      ctx.fillStyle = "#ff4d4d";
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.5 - 3 * s, 3.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
