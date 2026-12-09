@@ -1279,3 +1279,83 @@ class LaserSystem {
   }
 }
 
+/* ============================================================================
+ * 11. PlayerController
+ * Handles keyboard & mouse input mapped into logical canvas coordinates
+ * ============================================================================ */
+class PlayerController {
+  constructor(game) {
+    this.game = game;
+    this.keys = new Set();
+    this.dragging = false;
+    this._bindEvents();
+  }
+
+  _toLogicalCoords(clientX, clientY) {
+    const rect = this.game.canvas.getBoundingClientRect();
+    const scaleX = this.game.canvas.width / rect.width;
+    const scaleY = this.game.canvas.height / rect.height;
+    const px = (clientX - rect.left) * scaleX;
+    const py = (clientY - rect.top) * scaleY;
+    const vt = this.game.viewTransform;
+    return {
+      x: (px - vt.offsetX) / vt.scale,
+      y: (py - vt.offsetY) / vt.scale
+    };
+  }
+
+  _bindEvents() {
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        if (this.game.state === "playing") e.preventDefault();
+      }
+      this.keys.add(e.code);
+      this.game.handleKeyDown(e.code);
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.keys.delete(e.code);
+    });
+
+    this.game.canvas.addEventListener("mousedown", (e) => {
+      if (this.game.state !== "playing") return;
+      const pt = this._toLogicalCoords(e.clientX, e.clientY);
+      const consumed = this.game.handleCanvasClick(pt.x, pt.y);
+      if (!consumed) {
+        this.dragging = true;
+        this.game.aimSelectedToward(pt.x, pt.y);
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!this.dragging || this.game.state !== "playing") return;
+      const pt = this._toLogicalCoords(e.clientX, e.clientY);
+      this.game.aimSelectedToward(pt.x, pt.y);
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.dragging = false;
+    });
+  }
+
+  update(dt) {
+    if (this.game.state !== "playing") return;
+    const theo = this.game.getSelectedTheodolite();
+    if (!theo || theo.locked) return;
+
+    let delta = 0;
+    const coarseSpeed = 24;
+    const fineSpeed = 4.2;
+
+    if (this.keys.has("ArrowUp") || this.keys.has("ArrowLeft")) delta -= coarseSpeed * dt;
+    if (this.keys.has("ArrowDown") || this.keys.has("ArrowRight")) delta += coarseSpeed * dt;
+    if (this.keys.has("KeyA")) delta -= fineSpeed * dt;
+    if (this.keys.has("KeyD")) delta += fineSpeed * dt;
+
+    if (delta !== 0) {
+      theo.adjustAngle(delta);
+      this.game.audio.playTheodoliteMove();
+    }
+  }
+}
+
