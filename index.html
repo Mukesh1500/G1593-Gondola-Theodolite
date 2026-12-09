@@ -112,3 +112,107 @@
       </div>
     </section>
 
+    <!-- ==================== SETTINGS ==================== -->
+    <section id="screen-settings" class="overlay-screen" aria-label="Settings">
+      <div class="modal-panel medium-panel glass-panel">
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">SYSTEM CONFIGURATION</span>
+            <h2>AUDIO &amp; INSTRUMENT SETTINGS</h2>
+          </div>
+          <button id="btn-settings-close" class="btn btn-ghost">âœ• CLOSE</button>
+        </header>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Master Audio</strong>
+              <p>Enable or mute all game audio and ambient mountain wind.</p>
+            </div>
+            <button id="btn-set-mute" class="btn btn-secondary btn-sm">SOUND: ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Master Volume</strong>
+              <p>Overall audio output level.</p>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" id="range-master-vol" min="0" max="100" value="75" />
+              <span id="val-master-vol">75%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Sound Effects Volume</strong>
+              <p>Theodolite clicks, mirror servos, switch relays, laser locks.</p>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" id="range-sfx-vol" min="0" max="100" value="85" />
+              <span id="val-sfx-vol">85%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Ambient Mountain &amp; Music</strong>
+              <p>Alpine wind resonance and atmospheric synthesizer bed.</p>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" id="range-amb-vol" min="0" max="100" value="55" />
+              <span id="val-amb-vol">55%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Surveyor Sight Reticle Guides</strong>
+              <p>Display faint optical degree arc and sight-line protractor overlay.</p>
+            </div>
+            <button id="btn-set-guides" class="btn btn-secondary btn-sm">GUIDES: ON</button>
+          </div>
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Reset Campaign Progress</strong>
+              <p>Clear unlocked levels, stars, and high scores from browser storage.</p>
+            </div>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm">RESET SAVE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CREDITS & INSTRUCTIONS ==================== -->
+    <section id="screen-credits" class="overlay-screen" aria-label="Briefing and Credits">
+      <div class="modal-panel medium-panel glass-panel">
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">PROJECT G1593 DOSSIER</span>
+            <h2>MISSION BRIEFING &amp; CREDITS</h2>
+          </div>
+          <button id="btn-credits-close" class="btn btn-ghost">âœ• CLOSE</button>
+        </header>
+        <div class="credits-content">
+          <div class="brief-block">
+            <h3>ENGINEERING OBJECTIVE</h3>
+            <p>
+              Across the high alpine tramway corridor, survey crews must link mountain pylons with straight
+              optical laser viaducts before steel truss spans can be tensioned. Operating cable-suspended
+              theodolites, manipulate 45Â° rotating mirror relays, time your locks against violent crosswind gusts,
+              and route around moving aerial gondolas across 10 escalating mountain sectors.
+            </p>
+          </div>
+          <div class="brief-block">
+            <h3>KEY MECHANICS SUMMARY</h3>
+            <ul>
+              <li><strong>Theodolite Aiming:</strong> Drag with mouse or use <code>â†‘/â†“</code>, <code>â†/â†’</code>, and <code>A/D</code> for micro-degree calibration.</li>
+              <li><strong>45Â° Mirror Relays:</strong> Click switches or press <code>E</code> to rotate each linked mirror panel by exactly 45Â°.</li>
+              <li><strong>Crosswind Timing:</strong> Strong gusts sway suspended cables; confirm alignment with <code>SPACE</code> during calm windows.</li>
+            </ul>
+          </div>
+          <div class="brief-block credits-box">
+            <h3>PRODUCTION CREDITS</h3>
+            <p><strong>Title:</strong> G1593: Gondola Theodolite</p>
+            <p><strong>Architecture:</strong> HTML5 Canvas Ray-Tracing Engine Â· Procedural Alpine Illustration Â· Web Audio Synthesizer</p>
+            <p><strong>Campaign:</strong> 10 Hand-Crafted Strategy Puzzle Sectors with Persistent Local Save</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
