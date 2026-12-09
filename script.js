@@ -2053,3 +2053,598 @@ class HUD {
   }
 }
 
+/* ============================================================================
+ * 14. GameManager
+ * Coordinates game loop, rendering, physics, tutorial demos, menus & progression
+ * ============================================================================ */
+class GameManager {
+  constructor() {
+    this.canvas = document.getElementById("game-canvas");
+    this.ctx = this.canvas.getContext("2d");
+    this.audio = new AudioManager();
+    this.levelManager = new LevelManager();
+    this.hud = new HUD(this);
+    this.laserSystem = new LaserSystem();
+
+    this.state = "menu"; // menu, levels, tutorial, settings, credits, playing, paused, win, victory, gameover
+    this.returnScreen = "menu";
+    this.showGuides = true;
+    this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
+
+    this.currentLevelNum = 1;
+    this.currentLevelCfg = null;
+    this.wind = new WindSystem({ baseStrength: 0.18, gustAmplitude: 0.35 });
+    this.cables = [];
+    this.gondolas = [];
+    this.theodolites = [];
+    this.mirrors = [];
+    this.switches = [];
+    this.targets = [];
+    this.obstacles = [];
+
+    this.selectedTheoIdx = 0;
+    this.selectedSwitchIdx = 0;
+    this.elapsedTime = 0;
+    this.switchOps = 0;
+    this.stability = 100;
+    this.windPenaltyCount = 0;
+    this.globalTime = 0;
+    this.fireworks = [];
+
+    this.tutorialStep = 0;
+    this.tutDemoAngle = -16;
+    this.tutDemoMirrorAngle = 180;
+    this.tutDemoWindTime = 0;
+
+    this.controller = new PlayerController(this);
+    this._setupMenuBackdrop();
+    this._bindUI();
+    this._resize();
+    window.addEventListener("resize", () => this._resize());
+    this._refreshMenuSummary();
+
+    this.lastTs = performance.now();
+    requestAnimationFrame((ts) => this._loop(ts));
+  }
+
+  _resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(window.innerWidth * dpr);
+    this.canvas.height = Math.floor(window.innerHeight * dpr);
+
+    const scaleX = this.canvas.width / LOGICAL_WIDTH;
+    const scaleY = this.canvas.height / LOGICAL_HEIGHT;
+    const scale = Math.min(scaleX, scaleY);
+    this.viewTransform = {
+      scale,
+      offsetX: (this.canvas.width - LOGICAL_WIDTH * scale) * 0.5,
+      offsetY: (this.canvas.height - LOGICAL_HEIGHT * scale) * 0.5
+    };
+  }
+
+  _setupMenuBackdrop() {
+    this.menuPalette = this.levelManager.getLevel(1).palette;
+    const c1 = new CableSystem({ x1: 120, y1: 230, x2: 1180, y2: 175, sag: 52, isBackground: false, drawTowers: true });
+    const c2 = new CableSystem({ x1: 80, y1: 350, x2: 1210, y2: 390, sag: 42, isBackground: true, drawTowers: false });
+    this.menuCables = [c1, c2];
+    this.menuGondolas = [
+      new Gondola(c1, { t: 0.28, speed: 0.045, dir: 1 }),
+      new Gondola(c1, { t: 0.72, speed: 0.045, dir: -1, color: "#2d6a9f" }),
+      new Gondola(c2, { t: 0.5, speed: 0.032, dir: 1 })
+    ];
+  }
+
+  _bindUI() {
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      this.audio.playClick();
+      const targetLvl = this.levelManager.progress.unlockedUpTo || 1;
+      this.startLevel(targetLvl);
+    });
+
+    document.getElementById("btn-level-select").addEventListener("click", () => {
+      this.audio.playClick();
+      this.openLevelSelect();
+    });
+
+    document.getElementById("btn-levels-back").addEventListener("click", () => {
+      this.audio.playClick();
+      this.showScreen("menu");
+    });
+
+    document.getElementById("btn-how-to-play").addEventListener("click", () => {
+      this.audio.playClick();
+      this.openTutorial(false);
+    });
+
+    document.getElementById("btn-settings").addEventListener("click", () => {
+      this.audio.playClick();
+      this.returnScreen = "menu";
+      this.showScreen("settings");
+    });
+
+    document.getElementById("btn-settings-close").addEventListener("click", () => {
+      this.audio.playClick();
+      this.showScreen(this.returnScreen);
+    });
+
+    document.getElementById("btn-credits").addEventListener("click", () => {
+      this.audio.playClick();
+      this.showScreen("credits");
+    });
+
+    document.getElementById("btn-credits-close").addEventListener("click", () => {
+      this.audio.playClick();
+      this.showScreen("menu");
+    });
+
+    document.getElementById("btn-menu-sound").addEventListener("click", () => {
+      this.toggleMute();
+    });
+
+    // Settings controls
+    document.getElementById("btn-set-mute").addEventListener("click", () => this.toggleMute());
+    document.getElementById("range-master-vol").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      document.getElementById("val-master-vol").textContent = `${v}%`;
+      this.audio.setVolumes({ master: v / 100 });
+    });
+    document.getElementById("range-sfx-vol").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      document.getElementById("val-sfx-vol").textContent = `${v}%`;
+      this.audio.setVolumes({ sfx: v / 100 });
+    });
+    document.getElementById("range-amb-vol").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      document.getElementById("val-amb-vol").textContent = `${v}%`;
+      this.audio.setVolumes({ ambient: v / 100 });
+    });
+    document.getElementById("btn-set-guides").addEventListener("click", (e) => {
+      this.audio.playClick();
+      this.showGuides = !this.showGuides;
+      e.target.textContent = `GUIDES: ${this.showGuides ? "ON" : "OFF"}`;
+    });
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      this.audio.playClick();
+      this.levelManager.resetProgress();
+      this._refreshMenuSummary();
+      document.getElementById("btn-reset-progress").textContent = "RESET DONE âœ“";
+      setTimeout(() => {
+        document.getElementById("btn-reset-progress").textContent = "RESET SAVE";
+      }, 1500);
+    });
+
+    // Tutorial navigation
+    document.getElementById("btn-tut-prev").addEventListener("click", () => {
+      this.audio.playClick();
+      this.setTutorialStep(this.tutorialStep - 1);
+    });
+    document.getElementById("btn-tut-next").addEventListener("click", () => {
+      this.audio.playClick();
+      this.setTutorialStep(this.tutorialStep + 1);
+    });
+    document.getElementById("btn-tutorial-skip").addEventListener("click", () => {
+      this.audio.playClick();
+      this.startLevel(this.levelManager.progress.unlockedUpTo || 1);
+    });
+    document.getElementById("btn-tut-play").addEventListener("click", () => {
+      this.audio.playClick();
+      this.startLevel(this.levelManager.progress.unlockedUpTo || 1);
+    });
+    document.getElementById("btn-tutorial-close").addEventListener("click", () => {
+      this.audio.playClick();
+      this.showScreen(this.returnScreen);
+    });
+
+    // Pause menu
+    document.getElementById("btn-pause-resume").addEventListener("click", () => {
+      this.audio.playClick();
+      this.togglePause();
+    });
+    document.getElementById("btn-pause-restart").addEventListener("click", () => {
+      this.audio.playClick();
+      this.restartLevel();
+    });
+    document.getElementById("btn-pause-help").addEventListener("click", () => {
+      this.audio.playClick();
+      this.openTutorial(true);
+    });
+    document.getElementById("btn-pause-settings").addEventListener("click", () => {
+      this.audio.playClick();
+      this.returnScreen = "paused";
+      this.showScreen("settings");
+    });
+    document.getElementById("btn-pause-menu").addEventListener("click", () => {
+      this.audio.playClick();
+      this.returnToMenu();
+    });
+
+    // Win / Victory / Game Over
+    document.getElementById("btn-win-replay").addEventListener("click", () => {
+      this.audio.playClick();
+      this.restartLevel();
+    });
+    document.getElementById("btn-win-levels").addEventListener("click", () => {
+      this.audio.playClick();
+      this.openLevelSelect();
+    });
+    document.getElementById("btn-win-next").addEventListener("click", () => {
+      this.audio.playClick();
+      if (this.currentLevelNum < 10) {
+        this.startLevel(this.currentLevelNum + 1);
+      } else {
+        this.showScreen("victory");
+      }
+    });
+
+    document.getElementById("btn-victory-levels").addEventListener("click", () => {
+      this.audio.playClick();
+      this.openLevelSelect();
+    });
+    document.getElementById("btn-victory-menu").addEventListener("click", () => {
+      this.audio.playClick();
+      this.returnToMenu();
+    });
+
+    document.getElementById("btn-gameover-retry").addEventListener("click", () => {
+      this.audio.playClick();
+      this.restartLevel();
+    });
+    document.getElementById("btn-gameover-menu").addEventListener("click", () => {
+      this.audio.playClick();
+      this.returnToMenu();
+    });
+  }
+
+  toggleMute() {
+    this.audio.init();
+    this.audio.setMuted(!this.audio.muted);
+    const label = this.audio.muted ? "OFF" : "ON";
+    const icon = this.audio.muted ? "ðŸ”‡" : "ðŸ”Š";
+    document.getElementById("menu-sound-label").textContent = label;
+    document.getElementById("menu-sound-icon").textContent = icon;
+    document.getElementById("btn-set-mute").textContent = `SOUND: ${label}`;
+    document.getElementById("hud-btn-sound").textContent = icon;
+  }
+
+  showScreen(screenName) {
+    const map = {
+      menu: "screen-menu",
+      levels: "screen-levels",
+      tutorial: "screen-tutorial",
+      settings: "screen-settings",
+      credits: "screen-credits",
+      paused: "screen-pause",
+      win: "screen-win",
+      victory: "screen-victory",
+      gameover: "screen-gameover"
+    };
+
+    Object.values(map).forEach((id) => {
+      document.getElementById(id).classList.remove("active");
+    });
+
+    if (map[screenName]) {
+      document.getElementById(map[screenName]).classList.add("active");
+    }
+
+    const inPlayOverlay = ["playing", "paused", "win", "gameover"].includes(screenName);
+    this.hud.show(inPlayOverlay);
+    this.state = screenName;
+  }
+
+  _refreshMenuSummary() {
+    const p = this.levelManager.progress;
+    const completed = Object.keys(p.results).length;
+    let stars = 0;
+    let score = 0;
+    Object.values(p.results).forEach((r) => {
+      stars += r.stars || 0;
+      score += r.score || 0;
+    });
+    document.getElementById("menu-progress-val").textContent = `${completed} / 10`;
+    document.getElementById("menu-stars-val").textContent = `${stars} / 30 â˜…`;
+    document.getElementById("menu-score-val").textContent = score.toLocaleString();
+    const nextLvl = p.unlockedUpTo || 1;
+    document.getElementById("btn-start-sub").textContent =
+      completed > 0 ? `Continue Level ${nextLvl}` : "Begin Level 1";
+  }
+
+  openLevelSelect() {
+    const grid = document.getElementById("levels-grid");
+    grid.innerHTML = "";
+    const p = this.levelManager.progress;
+
+    this.levelManager.levels.forEach((lvl) => {
+      const unlocked = lvl.num <= p.unlockedUpTo;
+      const res = p.results[lvl.num];
+      const card = document.createElement("button");
+      card.className = `level-card${unlocked ? "" : " locked"}${res ? " completed" : ""}`;
+      const starStr = res ? "â˜…".repeat(res.stars) + "â˜†".repeat(3 - res.stars) : "â˜†â˜†â˜†";
+      const statusBadge = res ? `<span class="lc-status done">âœ“ DONE</span>` : unlocked ? `<span class="lc-status">OPEN</span>` : `<span class="lc-status">ðŸ”’ LOCKED</span>`;
+
+      card.innerHTML = `
+        <div class="lc-top">
+          <span class="lc-num">SECTOR ${String(lvl.num).padStart(2, "0")}</span>
+          ${statusBadge}
+        </div>
+        <div class="lc-name">${lvl.name}</div>
+        <div class="lc-diff">Difficulty: ${lvl.difficulty}</div>
+        <div class="lc-stars">${starStr}</div>
+        <div class="lc-meta">
+          <span>${res ? `Best: ${res.score}` : "Not Cleared"}</span>
+          <span>${res ? `${Math.round(res.bestTime)}s` : "--"}</span>
+        </div>
+      `;
+      if (unlocked) {
+        card.addEventListener("click", () => {
+          this.audio.playClick();
+          this.startLevel(lvl.num);
+        });
+      }
+      grid.appendChild(card);
+    });
+    this.showScreen("levels");
+  }
+
+  openTutorial(fromPause) {
+    this.returnScreen = fromPause ? "paused" : "menu";
+    this._buildTutorialTabs();
+    this.setTutorialStep(0);
+    this.showScreen("tutorial");
+  }
+
+  _getTutorialPages() {
+    return [
+      {
+        tab: "A. Objective",
+        title: "A. Game Objective",
+        html: `
+          <h3>A. Constructing Alpine Laser Viaducts</h3>
+          <p>High above perilous mountain chasms, your mission as Chief Surveyor is to connect aerial tramway stations with straight optical laser viaducts.</p>
+          <ul>
+            <li>Aim one or more <strong>Cable-Sheave Theodolites</strong> toward suspended mirror panels.</li>
+            <li>Route reflected laser beams into every designated <strong>Target Endpoint</strong>.</li>
+            <li>Manage crosswinds and moving gondola hazards across 10 escalating mountain sectors.</li>
+          </ul>`
+      },
+      {
+        tab: "B. Theodolite",
+        title: "B. Understanding the Theodolite",
+        html: `
+          <h3>B. Cable-Sheave Theodolite Controls</h3>
+          <p>The brass theodolite is your primary laser emitter and transit sight.</p>
+          <ul>
+            <li><strong>Mouse Drag:</strong> Click and drag anywhere in the chasm to point the optical scope toward your cursor.</li>
+            <li><strong>Horizontal &amp; Vertical Sight:</strong> Use <code>â†‘ / â†“</code> and <code>â† / â†’</code> to sweep the telescope angle.</li>
+            <li><strong>Fine Calibration:</strong> Hold <code>A / D</code> or use HUD <code>Â±0.5Â°</code> buttons for pinpoint precision.</li>
+            <li><strong>Confirm Alignment:</strong> Press <code>SPACE</code> when the beam turns emerald green on target.</li>
+          </ul>`,
+        demo: "theodolite"
+      },
+      {
+        tab: "C. Laser Beams",
+        title: "C. Understanding Laser Beams",
+        html: `
+          <h3>C. Laser Ray-Tracing &amp; Viaduct Feedback</h3>
+          <p>Laser beams travel in straight lines across the gorge and bounce optically off reflective surfaces.</p>
+          <ul>
+            <li><strong style="color:#ff944d">Amber / Orange Beam:</strong> Unaligned, hitting granite cliffs, hitting a mirror's dark backplate, or blocked by a hazard gondola.</li>
+            <li><strong style="color:#34f5a3">Emerald Green Beam:</strong> Cleanly hitting a Target Endpoint! Press <code>SPACE</code> to lock that viaduct permanently.</li>
+            <li>In multi-lane levels, press <code>TAB</code> or click a theodolite on canvas/HUD to switch instruments.</li>
+          </ul>`,
+        demo: "laser"
+      },
+      {
+        tab: "D. Mirror Panels",
+        title: "D. Mirror Panel Mechanics (45Â° Steps)",
+        html: `
+          <h3>D. Rotating Mirror Panels &amp; Switches</h3>
+          <p>Mirror panels reflect incoming laser beams using true angle-of-incidence optics.</p>
+          <ul>
+            <li>Each mirror has a gleaming <strong>cyan glass front</strong> and an insulated <strong>steel backplate</strong> (non-reflective).</li>
+            <li>Every activation of a connected <strong>Mirror Switch</strong> rotates its mirror by <strong>exactly 45Â°</strong>.</li>
+            <li>Click a switch directly on canvas, click it in the right HUD panel, or press <code>E</code> to step the selected mirror +45Â°.</li>
+            <li>Plan multi-mirror sequences so beams route cleanly around canyon overhangs!</li>
+          </ul>`,
+        demo: "mirror"
+      },
+      {
+        tab: "E. Crosswind Sway",
+        title: "E. Crosswind Cable Sway",
+        html: `
+          <h3>E. Managing Crosswinds &amp; Cable Sway</h3>
+          <p>Starting in Level 3, theodolites mounted on suspended cable-sheaves sway naturally during mountain gusts.</p>
+          <ul>
+            <li>Watch the <strong>Bottom Wind Telemetry</strong> for wind direction, m/s speed, and gust state.</li>
+            <li>During strong gusts, the beam oscillates off-target.</li>
+            <li><strong>Pro Tip:</strong> Wait for a <em>FAVORABLE / CALM</em> wind window when the beam stabilizes onto the target, then press <code>SPACE</code> to lock!</li>
+            <li>In Level 7+, attempting to lock during violent gusts reduces Cable Stability.</li>
+          </ul>`,
+        demo: "wind"
+      },
+      {
+        tab: "F. Win & Lose",
+        title: "F. Winning and Losing Conditions",
+        html: `
+          <h3>F. Sector Completion &amp; Failure</h3>
+          <ul>
+            <li><strong>Winning:</strong> Energize and lock every Target Endpoint in the sector. You earn 1â€“3 Stars based on time, switch efficiency, and wind management!</li>
+            <li><strong>Losing:</strong> Failing to beat the storm countdown (Levels 9â€“10) or allowing Cable Stability to hit 0% aborts the survey.</li>
+            <li><strong>Quick Reset:</strong> Press <code>R</code> or click <strong>Restart</strong> at any moment to reset the current sector cleanly.</li>
+          </ul>`
+      },
+      {
+        tab: "G. Controls",
+        title: "G. Controls Reference",
+        html: `
+          <h3>G. Keyboard &amp; Mouse Controls</h3>
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>â†</kbd> <kbd>â†’</kbd> <span>Rotate / adjust theodolite</span></div>
+            <div class="ctrl-item"><kbd>â†‘</kbd> <kbd>â†“</kbd> <span>Adjust sight vertically</span></div>
+            <div class="ctrl-item"><kbd>A</kbd> <kbd>D</kbd> <span>Fine-tune rotation (Â±0.1Â°)</span></div>
+            <div class="ctrl-item"><kbd>SPACE</kbd> <span>Activate / lock laser alignment</span></div>
+            <div class="ctrl-item"><kbd>E</kbd> <span>Toggle selected mirror switch (+45Â°)</span></div>
+            <div class="ctrl-item"><kbd>TAB</kbd> <span>Switch active theodolite</span></div>
+            <div class="ctrl-item"><kbd>Click</kbd> <span>Select instruments &amp; switches</span></div>
+            <div class="ctrl-item"><kbd>Drag</kbd> <span>Aim theodolite sight directly</span></div>
+            <div class="ctrl-item"><kbd>R</kbd> <span>Restart current level</span></div>
+            <div class="ctrl-item"><kbd>P</kbd> / <kbd>ESC</kbd> <span>Pause / Return to menu</span></div>
+          </div>`
+      }
+    ];
+  }
+
+  _buildTutorialTabs() {
+    const pages = this._getTutorialPages();
+    const tabsEl = document.getElementById("tutorial-tabs");
+    const dotsEl = document.getElementById("tut-dots");
+    tabsEl.innerHTML = "";
+    dotsEl.innerHTML = "";
+    pages.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "tut-tab";
+      btn.textContent = p.tab;
+      btn.addEventListener("click", () => {
+        this.audio.playClick();
+        this.setTutorialStep(idx);
+      });
+      tabsEl.appendChild(btn);
+
+      const dot = document.createElement("div");
+      dot.className = "tut-dot";
+      dot.addEventListener("click", () => this.setTutorialStep(idx));
+      dotsEl.appendChild(dot);
+    });
+  }
+
+  setTutorialStep(step) {
+    const pages = this._getTutorialPages();
+    this.tutorialStep = clamp(step, 0, pages.length - 1);
+    const page = pages[this.tutorialStep];
+
+    document.getElementById("tutorial-content").innerHTML = page.html;
+    document.querySelectorAll(".tut-tab").forEach((el, i) => el.classList.toggle("active", i === this.tutorialStep));
+    document.querySelectorAll(".tut-dot").forEach((el, i) => el.classList.toggle("active", i === this.tutorialStep));
+
+    document.getElementById("btn-tut-prev").disabled = this.tutorialStep === 0;
+    document.getElementById("btn-tut-next").style.display = this.tutorialStep === pages.length - 1 ? "none" : "inline-flex";
+
+    const ctrlBox = document.getElementById("tutorial-demo-controls");
+    ctrlBox.innerHTML = "";
+    if (page.demo === "theodolite") {
+      ctrlBox.innerHTML = `
+        <button class="btn btn-sm btn-secondary" id="demo-aim-up">â†‘ Aim Up</button>
+        <button class="btn btn-sm btn-secondary" id="demo-aim-down">â†“ Aim Down</button>
+        <button class="btn btn-sm btn-primary" id="demo-aim-snap">Snap to Target</button>
+      `;
+      document.getElementById("demo-aim-up").onclick = () => (this.tutDemoAngle -= 6);
+      document.getElementById("demo-aim-down").onclick = () => (this.tutDemoAngle += 6);
+      document.getElementById("demo-aim-snap").onclick = () => (this.tutDemoAngle = 0);
+    } else if (page.demo === "mirror") {
+      ctrlBox.innerHTML = `
+        <button class="btn btn-sm btn-primary" id="demo-rot-45">Toggle Switch (+45Â°)</button>
+        <span class="mono" id="demo-m-angle" style="align-self:center;color:#4cd4ff;">Angle: ${this.tutDemoMirrorAngle}Â°</span>
+      `;
+      document.getElementById("demo-rot-45").onclick = () => {
+        this.audio.playSwitch();
+        this.tutDemoMirrorAngle = normalizeDeg360(this.tutDemoMirrorAngle + 45);
+        document.getElementById("demo-m-angle").textContent = `Angle: ${this.tutDemoMirrorAngle}Â°`;
+      };
+    }
+  }
+
+  _drawTutorialDemo(dt) {
+    const canvas = document.getElementById("tutorial-demo-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background sky
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#0b1a2c");
+    g.addColorStop(1, "#1e3d59");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Mountain silhouette
+    ctx.fillStyle = "#102132";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, 210);
+    ctx.lineTo(120, 140);
+    ctx.lineTo(240, 200);
+    ctx.lineTo(350, 125);
+    ctx.lineTo(w, 195);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    this.tutDemoWindTime += dt;
+    const page = this._getTutorialPages()[this.tutorialStep];
+    const mode = page.demo || "laser";
+
+    const tx = 75;
+    const ty = 175;
+    let aim = mode === "theodolite" ? this.tutDemoAngle : 0;
+    if (mode === "wind") {
+      const gust = Math.sin(this.tutDemoWindTime * 1.4) * 0.5 + 0.5;
+      aim = Math.sin(this.tutDemoWindTime * 4.5) * (gust * 12);
+      ctx.fillStyle = gust < 0.4 ? "#34f5a3" : "#ffae3d";
+      ctx.font = "700 12px Consolas, monospace";
+      ctx.fillText(gust < 0.4 ? "WIND: CALM â€” LOCK NOW!" : "WIND: GUST SWAYING CABLE", 16, 26);
+    }
+
+    const mx = 235;
+    const my = 175;
+    const mAng = mode === "mirror" ? this.tutDemoMirrorAngle : 225;
+
+    // Trace demo laser
+    const rad = degToRad(aim);
+    const dx = Math.cos(rad);
+    const dy = Math.sin(rad);
+    const nRad = degToRad(mAng);
+    const nx = Math.cos(nRad);
+    const ny = Math.sin(nRad);
+
+    // Check hit on mirror at (mx, my)
+    let hitMirror = Math.abs(aim) < 10;
+    let endX = tx + dx * 380;
+    let endY = ty + dy * 380;
+    let refl = null;
+    let hitTarget = false;
+
+    if (hitMirror) {
+      endX = mx;
+      endY = my + dy * (mx - tx);
+      const dot = dx * nx + dy * ny;
+      if (dot < -0.05) {
+        const rx = dx - 2 * dot * nx;
+        const ry = dy - 2 * dot * ny;
+        refl = { x: endX + rx * 220, y: endY + ry * 220 };
+        if (Math.abs(rx) < 0.12 && ry < -0.9) hitTarget = true;
+      }
+    }
+
+    // Target at (235, 58)
+    ctx.beginPath();
+    ctx.arc(235, 58, 16, 0, Math.PI * 2);
+    ctx.fillStyle = hitTarget ? "#34f5a3" : "#2e1a22";
+    ctx.fill();
+    ctx.strokeStyle = hitTarget ? "#a6ffdb" : "#ff6b6b";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Beam
+    ctx.strokeStyle = hitTarget ? "#34f5a3" : "#ff8c42";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(endX, endY);
+    if (refl) ctx.lineTo(refl.x, refl.y);
+    ctx.stroke();
+
+    // Mirror
+    ctx.save();
+    ctx.translate(mx, my);
