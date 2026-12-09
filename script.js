@@ -580,3 +580,165 @@ class Gondola {
   }
 }
 
+/* ============================================================================
+ * 5. Theodolite
+ * Cable-sheave surveying instrument with rotation, fine-tune, sway & viaduct lock
+ * ============================================================================ */
+class Theodolite {
+  constructor(config) {
+    this.id = config.id;
+    this.x = config.x;
+    this.y = config.y;
+    this.baseAngle = config.angle ?? 0; // degrees (-180..180)
+    this.minAngle = config.minAngle ?? -85;
+    this.maxAngle = config.maxAngle ?? 85;
+    this.isCableMounted = config.isCableMounted ?? false;
+    this.beamColor = config.beamColor ?? "#ff9c3b";
+
+    this.swayAngle = 0;
+    this.effectiveAngle = this.baseAngle;
+    this.laserActive = true;
+    this.locked = false;
+    this.lockedAngle = null;
+    this.lockedTargetId = null;
+    this.onTargetReady = false;
+    this.lastHitTargetId = null;
+  }
+
+  setAngle(deg) {
+    if (this.locked) return;
+    this.baseAngle = clamp(deg, this.minAngle, this.maxAngle);
+  }
+
+  adjustAngle(delta) {
+    if (this.locked) return;
+    this.baseAngle = clamp(this.baseAngle + delta, this.minAngle, this.maxAngle);
+  }
+
+  update(dt, time, windSystem) {
+    if (this.locked) {
+      this.swayAngle = 0;
+      this.effectiveAngle = this.lockedAngle;
+      return;
+    }
+    if (this.isCableMounted && windSystem.strength > 0.01) {
+      const freq = 2.0 + windSystem.strength * 2.2;
+      const maxSway = 5.4 * windSystem.strength;
+      this.swayAngle =
+        Math.sin(time * freq + this.x * 0.01) * maxSway +
+        Math.sin(time * freq * 1.73) * (maxSway * 0.35);
+    } else {
+      this.swayAngle = 0;
+    }
+    this.effectiveAngle = this.baseAngle + this.swayAngle;
+  }
+
+  getEmitterOrigin() {
+    const rad = degToRad(this.effectiveAngle);
+    return {
+      x: this.x + Math.cos(rad) * 26,
+      y: this.y + Math.sin(rad) * 26
+    };
+  }
+
+  draw(ctx, isSelected, showGuides) {
+    ctx.save();
+
+    // Concrete cliff pad or cable-sheave suspension frame
+    if (this.isCableMounted) {
+      ctx.strokeStyle = "#8ca5bc";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(this.x - 18, this.y - 36);
+      ctx.lineTo(this.x - 18, this.y + 14);
+      ctx.moveTo(this.x + 18, this.y - 36);
+      ctx.lineTo(this.x + 18, this.y + 14);
+      ctx.stroke();
+
+      ctx.fillStyle = "#2b3e50";
+      ctx.strokeStyle = "#6c869e";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(this.x - 24, this.y + 10, 48, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Tripod legs
+      ctx.strokeStyle = "#7c94ab";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(this.x - 5, this.y + 10);
+      ctx.lineTo(this.x - 20, this.y + 42);
+      ctx.moveTo(this.x + 5, this.y + 10);
+      ctx.lineTo(this.x + 20, this.y + 42);
+      ctx.moveTo(this.x, this.y + 10);
+      ctx.lineTo(this.x, this.y + 44);
+      ctx.stroke();
+    }
+
+    // Selection or Locked halo
+    if (isSelected || this.locked) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 33, 0, Math.PI * 2);
+      ctx.strokeStyle = this.locked
+        ? "rgba(52, 245, 163, 0.78)"
+        : "rgba(228, 180, 79, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Protractor degree guide arc
+    if (showGuides && isSelected && !this.locked) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 48, degToRad(this.minAngle), degToRad(this.maxAngle));
+      ctx.strokeStyle = "rgba(76, 212, 255, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Azimuth yoke base
+    ctx.fillStyle = "#32475c";
+    ctx.strokeStyle = "#95adc2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y + 4, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rotating optical telescope barrel
+    ctx.translate(this.x, this.y);
+    ctx.rotate(degToRad(this.effectiveAngle));
+
+    const barrelGrad = ctx.createLinearGradient(-16, -9, 26, 9);
+    barrelGrad.addColorStop(0, "#9e701c");
+    barrelGrad.addColorStop(0.5, "#f0c762");
+    barrelGrad.addColorStop(1, "#b48124");
+    ctx.fillStyle = barrelGrad;
+    ctx.strokeStyle = "#261c0b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-16, -7.5, 40, 15, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Objective lens collar & laser aperture
+    ctx.fillStyle = "#1d2c3b";
+    ctx.fillRect(19, -9, 8, 18);
+    ctx.fillStyle = this.locked ? "#34f5a3" : this.onTargetReady ? "#57ffba" : "#5ae1ff";
+    ctx.beginPath();
+    ctx.arc(26, 0, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Label tag
+    ctx.save();
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.fillStyle = this.locked ? "#34f5a3" : "#e4b44f";
+    ctx.textAlign = "center";
+    ctx.fillText(this.id, this.x, this.y - 26);
+    ctx.restore();
+  }
+}
+
