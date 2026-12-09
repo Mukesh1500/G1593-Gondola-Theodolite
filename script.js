@@ -1028,3 +1028,254 @@ class TargetEndpoint {
   }
 }
 
+/* ============================================================================
+ * 9. LaserBeam & 10. LaserSystem
+ * Exact 2D ray-tracing across mirrors, obstacles, obstacle gondolas & targets
+ * ============================================================================ */
+class LaserBeam {
+  constructor(theoId, segments, hitTargetId, locked, isCleanOnTarget) {
+    this.theoId = theoId;
+    this.segments = segments; // Array of {x1, y1, x2, y2}
+    this.hitTargetId = hitTargetId;
+    this.locked = locked;
+    this.isCleanOnTarget = isCleanOnTarget;
+    this.endSparks = null;
+  }
+
+  draw(ctx, time) {
+    if (!this.segments.length) return;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const mainColor = this.locked
+      ? "#34f5a3"
+      : this.isCleanOnTarget
+      ? "#4dffb0"
+      : "#ff783d";
+
+    const bloomColor = this.locked
+      ? "rgba(52, 245, 163, 0.34)"
+      : this.isCleanOnTarget
+      ? "rgba(77, 255, 176, 0.28)"
+      : "rgba(255, 110, 50, 0.26)";
+
+    // Pass 1: Atmospheric outer bloom
+    ctx.strokeStyle = bloomColor;
+    ctx.lineWidth = this.locked ? 13 : 10;
+    ctx.beginPath();
+    for (const seg of this.segments) {
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+    }
+    ctx.stroke();
+
+    // Pass 2: Colored core
+    ctx.strokeStyle = mainColor;
+    ctx.lineWidth = this.locked ? 4.4 : 3.2;
+    ctx.stroke();
+
+    // Pass 3: White-hot center core
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = this.locked ? 1.8 : 1.25;
+    ctx.stroke();
+
+    // Animated directional viaduct pulses
+    ctx.strokeStyle = this.locked ? "#d8ffef" : "#ffe0b2";
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([8, 22]);
+    ctx.lineDashOffset = -time * (this.locked ? 95 : 65);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // End impact spark
+    if (this.endSparks) {
+      const { x, y } = this.endSparks;
+      ctx.fillStyle = this.isCleanOnTarget ? "#7effc6" : "#ffae4d";
+      for (let i = 0; i < 4; i++) {
+        const a = time * 8 + i * 1.57;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * 5, y + Math.sin(a) * 5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+class LaserSystem {
+  constructor() {
+    this.beams = [];
+    this.maxBounces = 12;
+  }
+
+  _raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+    const sx = x2 - x1;
+    const sy = y2 - y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-7) return null;
+    const qpx = x1 - ox;
+    const qpy = y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+    if (t > 0.5 && u >= 0 && u <= 1) {
+      return { t, x: ox + dx * t, y: oy + dy * t };
+    }
+    return null;
+  }
+
+  _rayCircleIntersect(ox, oy, dx, dy, cx, cy, r) {
+    const fx = ox - cx;
+    const fy = oy - cy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return null;
+    const sqrtD = Math.sqrt(disc);
+    const t1 = (-b - sqrtD) * 0.5;
+    const t2 = (-b + sqrtD) * 0.5;
+    const t = t1 > 0.5 ? t1 : t2 > 0.5 ? t2 : -1;
+    if (t <= 0.5) return null;
+    return { t, x: ox + dx * t, y: oy + dy * t };
+  }
+
+  _rayRectIntersect(ox, oy, dx, dy, rect) {
+    const edges = [
+      [rect.x, rect.y, rect.x + rect.w, rect.y],
+      [rect.x + rect.w, rect.y, rect.x + rect.w, rect.y + rect.h],
+      [rect.x + rect.w, rect.y + rect.h, rect.x, rect.y + rect.h],
+      [rect.x, rect.y + rect.h, rect.x, rect.y]
+    ];
+    let best = null;
+    for (const [x1, y1, x2, y2] of edges) {
+      const hit = this._raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2);
+      if (hit && (!best || hit.t < best.t)) {
+        best = hit;
+      }
+    }
+    return best;
+  }
+
+  traceAll(theodolites, mirrors, targets, obstacles, obstacleGondolas) {
+    this.beams = [];
+    for (const t of targets) {
+      t.resetFrame();
+    }
+
+    for (const theo of theodolites) {
+      theo.onTargetReady = false;
+      theo.lastHitTargetId = null;
+
+      if (!theo.laserActive) continue;
+
+      let origin = theo.getEmitterOrigin();
+      let rad = degToRad(theo.effectiveAngle);
+      let dx = Math.cos(rad);
+      let dy = Math.sin(rad);
+
+      const segments = [];
+      let hitTargetId = null;
+      let isCleanOnTarget = false;
+      let endSparks = null;
+
+      for (let bounce = 0; bounce <= this.maxBounces; bounce++) {
+        let best = null;
+
+        // 1. Check mirrors
+        for (const m of mirrors) {
+          const seg = m.getSegment();
+          const hit = this._raySegmentIntersect(origin.x, origin.y, dx, dy, seg.x1, seg.y1, seg.x2, seg.y2);
+          if (hit && (!best || hit.t < best.t)) {
+            best = { type: "mirror", t: hit.t, x: hit.x, y: hit.y, mirror: m, seg };
+          }
+        }
+
+        // 2. Check non-relay targets
+        for (const tgt of targets) {
+          if (tgt.isRelayGate) continue;
+          const hit = this._rayCircleIntersect(origin.x, origin.y, dx, dy, tgt.x, tgt.y, tgt.radius);
+          if (hit && (!best || hit.t < best.t)) {
+            best = { type: "target", t: hit.t, x: hit.x, y: hit.y, target: tgt };
+          }
+        }
+
+        // 3. Check rock/cliff obstacles
+        for (const obs of obstacles) {
+          const hit = this._rayRectIntersect(origin.x, origin.y, dx, dy, obs);
+          if (hit && (!best || hit.t < best.t)) {
+            best = { type: "obstacle", t: hit.t, x: hit.x, y: hit.y };
+          }
+        }
+
+        // 4. Check foreground obstacle gondolas
+        for (const g of obstacleGondolas) {
+          const hit = this._rayRectIntersect(origin.x, origin.y, dx, dy, g.getBoundingBox());
+          if (hit && (!best || hit.t < best.t)) {
+            best = { type: "gondola", t: hit.t, x: hit.x, y: hit.y };
+          }
+        }
+
+        const segEndX = best ? best.x : origin.x + dx * 1800;
+        const segEndY = best ? best.y : origin.y + dy * 1800;
+
+        // Check pass-through relay gates along this segment
+        for (const tgt of targets) {
+          if (!tgt.isRelayGate) continue;
+          const relayHit = this._rayCircleIntersect(origin.x, origin.y, dx, dy, tgt.x, tgt.y, tgt.radius);
+          if (relayHit && (!best || relayHit.t < best.t)) {
+            tgt.lit = true;
+            tgt.litByTheoId = theo.id;
+          }
+        }
+
+        segments.push({ x1: origin.x, y1: origin.y, x2: segEndX, y2: segEndY });
+
+        if (!best) break;
+
+        if (best.type === "target") {
+          best.target.lit = true;
+          best.target.litByTheoId = theo.id;
+          hitTargetId = best.target.id;
+          isCleanOnTarget = true;
+          theo.onTargetReady = true;
+          theo.lastHitTargetId = best.target.id;
+          endSparks = { x: best.x, y: best.y };
+          break;
+        }
+
+        if (best.type === "obstacle" || best.type === "gondola") {
+          endSparks = { x: best.x, y: best.y };
+          break;
+        }
+
+        if (best.type === "mirror") {
+          best.mirror.hitThisFrame = true;
+          best.mirror.hitPoint = { x: best.x, y: best.y };
+          const dot = dx * best.seg.nx + dy * best.seg.ny;
+          if (dot >= -0.02) {
+            // Hit insulated backplate
+            endSparks = { x: best.x, y: best.y };
+            break;
+          }
+          const rx = dx - 2 * dot * best.seg.nx;
+          const ry = dy - 2 * dot * best.seg.ny;
+          const rLen = Math.hypot(rx, ry) || 1;
+          dx = rx / rLen;
+          dy = ry / rLen;
+          origin = { x: best.x + dx * 0.8, y: best.y + dy * 0.8 };
+        }
+      }
+
+      const beam = new LaserBeam(theo.id, segments, hitTargetId, theo.locked, isCleanOnTarget);
+      beam.endSparks = endSparks;
+      this.beams.push(beam);
+    }
+  }
+
+  draw(ctx, time) {
+    for (const b of this.beams) {
+      b.draw(ctx, time);
+    }
+  }
+}
+
