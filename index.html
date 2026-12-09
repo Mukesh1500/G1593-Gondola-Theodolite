@@ -272,3 +272,65 @@
         </button>
       </aside>
 
+      <!-- RIGHT PANEL: TARGETS & MIRRORS -->
+      <aside class="hud-right glass-bar" aria-label="Mirrors and Targets">
+        <div class="panel-title">TARGETS &amp; RELAY MIRRORS</div>
+
+        <div class="sub-section">
+          <div class="sub-label">TARGET ENDPOINTS</div>
+          <div id="hud-targets-list" class="status-list"></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-label">
+            <span>MIRROR PANELS</span>
+            <span id="hud-mirror-count" class="mono">0</span>
+          </div>
+          <div id="hud-mirrors-list" class="mirror-switch-list"></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-label">OBJECTIVES</div>
+          <ul id="hud-checklist" class="objective-list"></ul>
+        </div>
+      </aside>
+
+      <!-- BOTTOM BAR: WIND, SWAY, TIMER, PROGRESS -->
+      <footer class="hud-bottom glass-bar">
+        <div class="wind-telemetry">
+          <div class="wind-arrow-box" id="hud-wind-compass" title="Wind Direction">
+            <span id="hud-wind-arrow">âž”</span>
+          </div>
+          <div class="wind-meta">
+            <span class="b-label">CROSSWIND</span>
+            <span class="b-val mono" id="hud-wind-readout">0.0 m/s Â· CALM</span>
+          </div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-head">
+            <span class="b-label">CABLE SWAY &amp; STABILITY</span>
+            <span class="b-val mono" id="hud-stability-val">100%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="hud-stability-bar" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-head">
+            <span class="b-label">VIADUCT PROGRESS</span>
+            <span class="b-val mono" id="hud-progress-val">0 / 1</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill progress-fill" id="hud-progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="timer-block">
+          <span class="b-label" id="hud-timer-label">ELAPSED</span>
+          <span class="timer-val mono" id="hud-timer-val">00:00</span>
+        </div>
+      </footer>
+    </div>
+
