@@ -950,3 +950,81 @@ class MirrorSwitch {
   }
 }
 
+/* ============================================================================
+ * 8. TargetEndpoint
+ * Laser receiver beacon or pass-through optical relay gate
+ * ============================================================================ */
+class TargetEndpoint {
+  constructor(config) {
+    this.id = config.id;
+    this.x = config.x;
+    this.y = config.y;
+    this.radius = config.radius ?? 22;
+    this.isRelayGate = config.isRelayGate ?? false;
+    this.lit = false;
+    this.locked = false;
+    this.litByTheoId = null;
+    this.pulseTime = 0;
+  }
+
+  resetFrame() {
+    this.lit = false;
+    this.litByTheoId = null;
+  }
+
+  update(dt) {
+    this.pulseTime += dt;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    const active = this.lit || this.locked;
+    const glowColor = this.locked
+      ? "rgba(52, 245, 163, 0.55)"
+      : this.lit
+      ? "rgba(80, 255, 175, 0.42)"
+      : "rgba(255, 92, 92, 0.24)";
+
+    const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, this.radius * 1.9);
+    grad.addColorStop(0, glowColor);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer steel ring
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = this.isRelayGate ? "rgba(12, 28, 42, 0.45)" : "#152536";
+    ctx.fill();
+    ctx.strokeStyle = this.locked ? "#34f5a3" : this.lit ? "#63ffba" : "#ff6b6b";
+    ctx.lineWidth = this.locked ? 3.5 : 2.5;
+    ctx.stroke();
+
+    // Inner core
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius * 0.46, 0, Math.PI * 2);
+    ctx.fillStyle = this.locked ? "#34f5a3" : this.lit ? "#8effcb" : "#4a242c";
+    ctx.fill();
+
+    // Pulse ring when ready to lock
+    if (this.lit && !this.locked) {
+      const pulseR = this.radius + 4 + ((this.pulseTime * 22) % 14);
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(52, 245, 163, 0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = active ? "#34f5a3" : "#ff9b9b";
+    ctx.fillText(this.isRelayGate ? `${this.id} (RELAY)` : this.id, 0, -this.radius - 9);
+    ctx.restore();
+  }
+}
+
