@@ -438,3 +438,229 @@ body {
   justify-content: space-between;
 }
 
+/* ==================== TUTORIAL ==================== */
+.tutorial-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.tut-tab {
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(145, 182, 214, 0.2);
+  background: rgba(15, 30, 46, 0.72);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tut-tab.active {
+  background: rgba(228, 180, 79, 0.18);
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.tutorial-body {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  min-height: 330px;
+}
+
+.tutorial-text {
+  background: rgba(8, 16, 26, 0.65);
+  border: 1px solid rgba(135, 173, 206, 0.16);
+  border-radius: 12px;
+  padding: 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #dbe8f5;
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+.tutorial-text h3 {
+  font-size: 17px;
+  color: var(--brass);
+  margin-bottom: 8px;
+}
+
+.tutorial-text ul {
+  margin: 10px 0 0 18px;
+}
+
+.tutorial-text li {
+  margin-bottom: 6px;
+}
+
+.tutorial-visual {
+  background: rgba(6, 13, 21, 0.85);
+  border: 1px solid rgba(135, 173, 206, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#tutorial-demo-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #09131e;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ctrl-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(15, 29, 44, 0.78);
+  border: 1px solid rgba(135, 173, 206, 0.18);
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(228, 180, 79, 0.45);
+  background: rgba(20, 35, 52, 0.95);
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tutorial-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(145, 182, 214, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tut-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.tut-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(147, 171, 196, 0.3);
+  cursor: pointer;
+}
+
+.tut-dot.active {
+  background: var(--brass);
+  transform: scale(1.25);
+}
+
+.tut-right-btns {
+  display: flex;
+  gap: 8px;
+}
+
+/* ==================== SETTINGS & CREDITS ==================== */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  background: rgba(11, 22, 34, 0.72);
+  border: 1px solid rgba(135, 173, 206, 0.16);
+  border-radius: 10px;
+}
+
+.setting-row strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.setting-row p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.slider-wrap input[type="range"] {
+  width: 115px;
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+
+.slider-wrap span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  width: 38px;
+  text-align: right;
+}
+
+.credits-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brief-block {
+  background: rgba(10, 21, 33, 0.72);
+  border: 1px solid rgba(135, 173, 206, 0.16);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d7e5f2;
+}
+
+.brief-block h3 {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--brass);
+  margin-bottom: 6px;
+}
+
+.brief-block ul {
+  margin-left: 18px;
+}
+
