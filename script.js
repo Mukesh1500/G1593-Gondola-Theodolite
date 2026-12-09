@@ -228,3 +228,115 @@ class AudioManager {
   }
 }
 
+/* ============================================================================
+ * 2. WindSystem
+ * Simulates crosswinds, reversing gusts, calm lock windows, and atmospheric particles
+ * ============================================================================ */
+class WindSystem {
+  constructor(config = {}) {
+    this.baseStrength = config.baseStrength ?? 0;
+    this.gustAmplitude = config.gustAmplitude ?? 0;
+    this.gustSpeed = config.gustSpeed ?? 0.75;
+    this.canReverse = config.canReverse ?? false;
+    this.stormy = config.stormy ?? false;
+
+    this.time = 0;
+    this.direction = config.direction ?? 1; // +1 right, -1 left
+    this.strength = this.baseStrength; // 0 .. 1
+    this.speedMs = 0;
+    this.particles = [];
+    this.lightningAlpha = 0;
+    this.nextLightning = 4.5;
+
+    for (let i = 0; i < 48; i++) {
+      this.particles.push(this._makeParticle(true));
+    }
+  }
+
+  _makeParticle(randomX = false) {
+    return {
+      x: randomX ? Math.random() * LOGICAL_WIDTH : this.direction > 0 ? -40 : LOGICAL_WIDTH + 40,
+      y: 70 + Math.random() * (LOGICAL_HEIGHT - 160),
+      len: 18 + Math.random() * 44,
+      speed: 90 + Math.random() * 240,
+      alpha: 0.08 + Math.random() * 0.22,
+      vy: (Math.random() - 0.5) * 18
+    };
+  }
+
+  update(dt) {
+    this.time += dt;
+    if (this.baseStrength === 0 && this.gustAmplitude === 0) {
+      this.strength = 0;
+      this.speedMs = 0;
+    } else {
+      const wave = Math.sin(this.time * this.gustSpeed) * 0.5 + 0.5;
+      const ripple = Math.sin(this.time * this.gustSpeed * 2.3 + 1.1) * 0.14;
+      this.strength = clamp(this.baseStrength + this.gustAmplitude * wave + ripple * this.gustAmplitude, 0.04, 1.0);
+      this.speedMs = +(this.strength * 22.5).toFixed(1);
+      if (this.canReverse) {
+        const dirWave = Math.sin(this.time * 0.28);
+        this.direction = dirWave >= 0 ? 1 : -1;
+      }
+    }
+
+    const windVel = (60 + this.strength * 560) * this.direction;
+    for (const p of this.particles) {
+      p.x += (windVel + p.speed * this.direction * 0.35) * dt;
+      p.y += (p.vy + this.strength * 14 * Math.sin(this.time + p.x * 0.01)) * dt;
+      if (this.direction > 0 && p.x > LOGICAL_WIDTH + 60) {
+        Object.assign(p, this._makeParticle(false));
+      } else if (this.direction < 0 && p.x < -60) {
+        Object.assign(p, this._makeParticle(false));
+      }
+      if (p.y < 40 || p.y > LOGICAL_HEIGHT - 40) {
+        p.y = 80 + Math.random() * (LOGICAL_HEIGHT - 180);
+      }
+    }
+
+    if (this.stormy) {
+      this.nextLightning -= dt;
+      if (this.nextLightning <= 0) {
+        this.lightningAlpha = 0.48;
+        this.nextLightning = 4.0 + Math.random() * 6.5;
+      }
+      this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 1.9);
+    }
+  }
+
+  isCalmWindow() {
+    return this.strength < 0.42;
+  }
+
+  getCategoryLabel() {
+    if (this.strength < 0.12) return "CALM";
+    if (this.strength < 0.42) return "FAVORABLE";
+    if (this.strength < 0.7) return "MODERATE GUST";
+    return "STRONG CROSSWIND";
+  }
+
+  draw(ctx) {
+    if (this.lightningAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(205, 228, 255, ${this.lightningAlpha})`;
+      ctx.fillRect(-300, -100, LOGICAL_WIDTH + 600, LOGICAL_HEIGHT + 200);
+      ctx.restore();
+    }
+
+    const visAlpha = 0.15 + this.strength * 0.75;
+    ctx.save();
+    for (const p of this.particles) {
+      ctx.strokeStyle = this.stormy
+        ? `rgba(195, 224, 248, ${p.alpha * visAlpha * 1.3})`
+        : `rgba(225, 240, 255, ${p.alpha * visAlpha})`;
+      ctx.lineWidth = this.stormy ? 1.5 : 1.15;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      const streak = p.len * (0.4 + this.strength * 1.45) * this.direction;
+      ctx.lineTo(p.x + streak, p.y + (this.stormy ? 8 : 2));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
