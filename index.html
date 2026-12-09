@@ -216,3 +216,59 @@
       </div>
     </section>
 
+    <!-- ==================== GAMEPLAY HUD ==================== -->
+    <div id="hud-overlay" class="hud-overlay" aria-label="Game Heads-Up Display">
+      <!-- TOP BAR -->
+      <header class="hud-top">
+        <div class="hud-top-left glass-bar">
+          <span class="hud-game-id">G1593 Â· GONDOLA THEODOLITE</span>
+          <span class="hud-divider">|</span>
+          <span class="hud-level-name" id="hud-level-title">LVL 01 â€” THE FIRST SIGHT</span>
+          <span class="diff-badge" id="hud-diff-badge">EASY</span>
+        </div>
+
+        <div class="hud-guide-banner" id="hud-guide-banner">
+          <span id="hud-guide-text">Aim Theodolite T1 toward Mirror M1 and press SPACE to lock viaduct.</span>
+        </div>
+
+        <div class="hud-top-right glass-bar">
+          <button id="hud-btn-sound" class="hud-icon-btn" title="Toggle Sound">ðŸ”Š</button>
+          <button id="hud-btn-help" class="hud-icon-btn" title="How to Play">?</button>
+          <button id="hud-btn-restart" class="hud-icon-btn" title="Restart Level (R)">â†» Restart</button>
+          <button id="hud-btn-pause" class="hud-icon-btn" title="Pause (P)">â¸ Pause</button>
+        </div>
+      </header>
+
+      <!-- LEFT PANEL: THEODOLITE CONTROLS -->
+      <aside class="hud-left glass-bar" aria-label="Theodolite Controls">
+        <div class="panel-title">THEODOLITE TRANSIT</div>
+        <div class="theo-selector" id="hud-theo-selector"></div>
+
+        <div class="angle-readout-box">
+          <div class="readout-row">
+            <span class="r-label">SIGHT ANGLE</span>
+            <span class="r-val mono" id="hud-sight-angle">0.0Â°</span>
+          </div>
+          <div class="readout-row">
+            <span class="r-label">WIND SWAY</span>
+            <span class="r-val mono" id="hud-sway-offset">Â±0.0Â°</span>
+          </div>
+          <div class="readout-row">
+            <span class="r-label">STATUS</span>
+            <span class="status-pill" id="hud-theo-status">AIMING</span>
+          </div>
+        </div>
+
+        <div class="nudge-grid">
+          <button class="nudge-btn" data-delta="-5" title="Rotate -5Â°">âŸ² -5Â°</button>
+          <button class="nudge-btn" data-delta="-0.5" title="Fine -0.5Â°">âˆ’0.5Â°</button>
+          <button class="nudge-btn" data-delta="0.5" title="Fine +0.5Â°">+0.5Â°</button>
+          <button class="nudge-btn" data-delta="5" title="Rotate +5Â°">+5Â° âŸ³</button>
+        </div>
+
+        <button id="hud-btn-lock" class="btn btn-confirm-lock">
+          <span>â—Ž LOCK VIADUCT</span>
+          <kbd>SPACE</kbd>
+        </button>
+      </aside>
+
