@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1593: Gondola Theodolite â€” Mountain Engineering Strategy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-root">
+    <!-- Full-bleed Gameplay & Animated Backdrop Canvas -->
+    <canvas id="game-canvas" aria-label="Gondola Theodolite Mountain Tramway Viewport"></canvas>
+
+    <!-- Screen Transition Flash -->
+    <div id="screen-fade" class="screen-fade"></div>
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="menu-brand">
+          <img src="assets/images/logo-emblem.svg" alt="Gondola Theodolite Emblem" class="brand-emblem" />
+          <div class="brand-text">
+            <span class="project-tag">PROJECT G1593 Â· ALPINE SURVEY DIVISION</span>
+            <h1 class="game-title">GONDOLA <span>THEODOLITE</span></h1>
+            <p class="game-subtitle">Cable-Sheave Laser Viaduct Engineering &amp; Crosswind Strategy</p>
+          </div>
+        </div>
+
+        <div class="menu-stats-strip" id="menu-campaign-summary">
+          <div class="stat-pill"><span class="label">CAMPAIGN</span><span class="val" id="menu-progress-val">0 / 10</span></div>
+          <div class="stat-pill"><span class="label">STARS</span><span class="val" id="menu-stars-val">0 / 30 â˜…</span></div>
+          <div class="stat-pill"><span class="label">TOTAL SCORE</span><span class="val" id="menu-score-val">0</span></div>
+        </div>
+
+        <nav class="menu-actions" aria-label="Main Navigation">
+          <button id="btn-start-game" class="btn btn-primary btn-lg">
+            <span class="btn-icon">â–¶</span>
+            <span class="btn-label">START GAME</span>
+            <span class="btn-sub" id="btn-start-sub">Begin Level 1</span>
+          </button>
+          <div class="menu-grid-btns">
+            <button id="btn-level-select" class="btn btn-secondary">
+              <span class="btn-icon">â—ˆ</span> LEVEL SELECTION
+            </button>
+            <button id="btn-how-to-play" class="btn btn-secondary">
+              <span class="btn-icon">â—Ž</span> HOW TO PLAY
+            </button>
+            <button id="btn-settings" class="btn btn-secondary">
+              <span class="btn-icon">âš™</span> SETTINGS
+            </button>
+            <button id="btn-credits" class="btn btn-secondary">
+              <span class="btn-icon">â˜°</span> BRIEFING &amp; CREDITS
+            </button>
+          </div>
+        </nav>
+
+        <div class="menu-footer">
+          <button id="btn-menu-sound" class="btn btn-ghost btn-sm">
+            <span id="menu-sound-icon">ðŸ”Š</span> SOUND: <strong id="menu-sound-label">ON</strong>
+          </button>
+          <span class="version-tag">v1.0 Â· 10-Level Mountain Viaduct Campaign</span>
+        </div>
+      </div>
+    </section>
+
