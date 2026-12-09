@@ -742,3 +742,211 @@ class Theodolite {
   }
 }
 
+/* ============================================================================
+ * 6. MirrorPanel
+ * Rotating reflective optical mirror panel (rotates strictly in 45-deg steps)
+ * ============================================================================ */
+class MirrorPanel {
+  constructor(config) {
+    this.id = config.id;
+    this.x = config.x;
+    this.y = config.y;
+    this.length = config.length ?? 72;
+    this.angleDeg = normalizeDeg360(config.angleDeg ?? 135); // facing normal angle
+    this.displayAngle = this.angleDeg;
+    this.fixed = config.fixed ?? false;
+    this.hitThisFrame = false;
+    this.hitPoint = null;
+  }
+
+  rotate45() {
+    if (this.fixed) return;
+    this.angleDeg = normalizeDeg360(this.angleDeg + 45);
+  }
+
+  update(dt) {
+    const diff = shortestAngleDiff(this.displayAngle, this.angleDeg);
+    if (Math.abs(diff) < 0.25) {
+      this.displayAngle = this.angleDeg;
+    } else {
+      this.displayAngle = normalizeDeg360(this.displayAngle + diff * Math.min(1, dt * 14));
+    }
+    this.hitThisFrame = false;
+    this.hitPoint = null;
+  }
+
+  getNormal() {
+    const rad = degToRad(this.displayAngle);
+    return { x: Math.cos(rad), y: Math.sin(rad) };
+  }
+
+  getSegment() {
+    const n = this.getNormal();
+    const tx = -n.y;
+    const ty = n.x;
+    const half = this.length * 0.5;
+    return {
+      x1: this.x - tx * half,
+      y1: this.y - ty * half,
+      x2: this.x + tx * half,
+      y2: this.y + ty * half,
+      nx: n.x,
+      ny: n.y
+    };
+  }
+
+  draw(ctx, isSelected) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Outer gimbal frame
+    ctx.beginPath();
+    ctx.arc(0, 0, this.length * 0.56, 0, Math.PI * 2);
+    ctx.strokeStyle = isSelected ? "rgba(228, 180, 79, 0.85)" : "rgba(116, 148, 178, 0.32)";
+    ctx.lineWidth = isSelected ? 2.2 : 1.3;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rotate to normal direction
+    ctx.rotate(degToRad(this.displayAngle));
+
+    const half = this.length * 0.5;
+
+    // Insulated dark steel backplate (non-reflective side, negative local X)
+    ctx.fillStyle = "#263544";
+    ctx.strokeStyle = "#5c738a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-7, -half, 7, this.length, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Beveled reflective glass front face (positive local X)
+    const mirrorGrad = ctx.createLinearGradient(0, -half, 5, half);
+    mirrorGrad.addColorStop(0, "#d9fbff");
+    mirrorGrad.addColorStop(0.5, "#6ae3ff");
+    mirrorGrad.addColorStop(1, "#bff7ff");
+    ctx.fillStyle = mirrorGrad;
+    ctx.fillRect(0, -half + 2, 5, this.length - 4);
+
+    // Facing normal indicator arrow
+    ctx.strokeStyle = this.hitThisFrame ? "#34f5a3" : "rgba(140, 232, 255, 0.72)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(18, 0);
+    ctx.lineTo(13, -4);
+    ctx.moveTo(18, 0);
+    ctx.lineTo(13, 4);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Hit flare
+    if (this.hitThisFrame && this.hitPoint) {
+      ctx.save();
+      const g = ctx.createRadialGradient(
+        this.hitPoint.x,
+        this.hitPoint.y,
+        1,
+        this.hitPoint.x,
+        this.hitPoint.y,
+        18
+      );
+      g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      g.addColorStop(0.45, "rgba(80, 240, 255, 0.55)");
+      g.addColorStop(1, "rgba(80, 240, 255, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(this.hitPoint.x, this.hitPoint.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Angle & ID badge
+    ctx.save();
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(10, 20, 32, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(this.x - 32, this.y - this.length * 0.5 - 24, 64, 17, 5);
+    ctx.fill();
+    ctx.fillStyle = this.fixed ? "#9cb3c9" : "#4cd4ff";
+    ctx.fillText(`${this.id} ${Math.round(this.angleDeg)}Â°`, this.x, this.y - this.length * 0.5 - 12);
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+ * 7. MirrorSwitch
+ * Mechanical switch connected to a MirrorPanel; rotates mirror by 45 degrees
+ * ============================================================================ */
+class MirrorSwitch {
+  constructor(config, mirror) {
+    this.id = config.id;
+    this.x = config.x;
+    this.y = config.y;
+    this.mirror = mirror;
+    this.toggled = false;
+    this.pulse = 0;
+  }
+
+  activate() {
+    this.toggled = !this.toggled;
+    this.pulse = 1;
+    this.mirror.rotate45();
+  }
+
+  update(dt) {
+    this.pulse = Math.max(0, this.pulse - dt * 3);
+  }
+
+  containsPoint(px, py) {
+    return Math.hypot(px - this.x, py - this.y) <= 22;
+  }
+
+  draw(ctx, isSelected) {
+    ctx.save();
+    // Power conduit connecting switch to its mirror
+    ctx.strokeStyle = this.pulse > 0 ? "#34f5a3" : "rgba(228, 180, 79, 0.42)";
+    ctx.lineWidth = this.pulse > 0 ? 3 : 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.mirror.x, this.mirror.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Switch box
+    ctx.translate(this.x, this.y);
+    ctx.fillStyle = "#18293b";
+    ctx.strokeStyle = isSelected ? "#f6d584" : "#7e9bb6";
+    ctx.lineWidth = isSelected ? 2.2 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-16, -14, 32, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Lever arm
+    ctx.strokeStyle = "#e4b44f";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(this.toggled ? 8 : -8, -8);
+    ctx.stroke();
+
+    ctx.fillStyle = this.pulse > 0 ? "#34f5a3" : "#ffae3d";
+    ctx.beginPath();
+    ctx.arc(this.toggled ? 8 : -8, -8, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label
+    ctx.font = "700 10px Consolas, monospace";
+    ctx.fillStyle = "#dce8f5";
+    ctx.textAlign = "center";
+    ctx.fillText(this.id, 0, 24);
+    ctx.restore();
+  }
+}
+
