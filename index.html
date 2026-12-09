@@ -63,3 +63,52 @@
       </div>
     </section>
 
+    <!-- ==================== LEVEL SELECTION ==================== -->
+    <section id="screen-levels" class="overlay-screen" aria-label="Level Selection">
+      <div class="modal-panel wide-panel glass-panel">
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">ALPINE TRAMWAY SECTORS</span>
+            <h2>SELECT SURVEY SECTOR (LEVELS 1 â€“ 10)</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost">â† MAIN MENU</button>
+        </header>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY / TUTORIAL ==================== -->
+    <section id="screen-tutorial" class="overlay-screen" aria-label="How to Play Tutorial">
+      <div class="modal-panel tutorial-panel glass-panel">
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">FIELD SURVEYOR MANUAL</span>
+            <h2>HOW TO PLAY â€” GONDOLA THEODOLITE</h2>
+          </div>
+          <div class="header-actions">
+            <button id="btn-tutorial-skip" class="btn btn-ghost btn-sm">Skip Tutorial</button>
+            <button id="btn-tutorial-close" class="btn btn-ghost btn-sm">âœ• Close</button>
+          </div>
+        </header>
+
+        <div class="tutorial-tabs" id="tutorial-tabs"></div>
+
+        <div class="tutorial-body">
+          <div class="tutorial-text" id="tutorial-content"></div>
+          <div class="tutorial-visual" id="tutorial-visual-box">
+            <canvas id="tutorial-demo-canvas" width="440" height="300"></canvas>
+            <div class="demo-controls" id="tutorial-demo-controls"></div>
+          </div>
+        </div>
+
+        <footer class="tutorial-footer">
+          <button id="btn-tut-prev" class="btn btn-secondary">â† PREVIOUS</button>
+          <div class="tut-dots" id="tut-dots"></div>
+          <div class="tut-right-btns">
+            <button id="btn-tut-next" class="btn btn-secondary">NEXT â†’</button>
+            <button id="btn-tut-play" class="btn btn-primary">â–¶ START PLAYING</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
